@@ -1,0 +1,6 @@
+Dizzy UI alpha
+Model weights: a modified version of Qwen3.5-9B (Copyright Alibaba Cloud / Qwen team, Apache License 2.0,
+https://huggingface.co/Qwen/Qwen3.5-9B). Changes: a LoRA adapter trained on mobile design data was merged into the
+language weights, which were then quantized to Q4_K_M. The vision file (mmproj.gguf) is unchanged from Ollama's qwen3.5:9b.
+Icons in dizzy/data/lib.json: Lucide (ISC License, see LICENSE-lucide.txt), plus three status bar
+symbols of our own and the Google and Apple logos, which are trademarks of their owners.

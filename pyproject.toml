@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "dizzy-ui"
+version = "0.1.0a1"
+description = "Mobile screens from a brief, drawn by a local model in Ollama"
+requires-python = ">=3.9"
+[project.scripts]
+dizzy = "dizzy.cli:main"
+[tool.setuptools]
+packages = ["dizzy"]
+[tool.setuptools.package-data]
+dizzy = ["data/*.json"]
