@@ -62,7 +62,7 @@ while time.time() - t0 < 2400:
     s = a.js("return $('main')?$('#t').textContent+' '+$('#p').textContent+' '+$('#n').textContent:''"); print("    ", s, flush=True)
     if s and "not work" in s: break
     time.sleep(20)
-ok("the studio opens by itself after the download", a.wait("location.port&&window.DizzyAgent&&$$('#home article').length", 60), f"{time.time() - t0:.0f} s"); time.sleep(3); a.shot("3-start-page")
+ok("the studio opens by itself after the download", a.wait("location.port&&typeof DizzyAgent==='object'&&$$('#home article').length", 60), f"{time.time() - t0:.0f} s"); time.sleep(3); a.shot("3-start-page")
 ok("five examples", a.js("return $$('#home article').length") == 5, a.js("return $$('#home article').map(e=>e.innerText.split('\\n')[0]).join()"))
 def show(n): a.js("if($('#home').hidden){DizzyFiles.open();await w(1500)}" + f"$$('#home article').find(e=>e.innerText.includes({json.dumps(n)})).querySelector('[data-op]').click();await w(2500)")
 show("Table Nine"); a.shot("4-example"); ok("shortcuts say Ctrl", "Ctrl" in str(a.js("return $('#bUndo').title")), a.js("return $('#bUndo').title"))

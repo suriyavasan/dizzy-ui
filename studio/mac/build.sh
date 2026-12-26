@@ -6,7 +6,7 @@ set -euo pipefail
 VERSION=1.0.0; NUMBER=1
 ELECTRON=v45.8.2; ELECTRON_SHA=4b70082b29acbb746d1a0d4f20290ca7f988f2c07a29a2082b2b3b88bac79b1e
 LLAMA=b13722; LLAMA_SHA=40ba871e5613e1df7121c0504a08c8e582508b2f368bdb7fa99dc828b25f01c7
-HERE="$(cd "$(dirname "$0")" && pwd)"; STUDIO="$HERE/.."; ROOT="$HERE/../.."; OUT="$HERE/build"; KIND="${1:-dmg}"
+HERE="$(cd "$(dirname "$0")" && pwd)"; STUDIO="$HERE/.."; ROOT="$HERE/../.."; OUT="${OUT:-$HERE/build}"; KIND="${1:-dmg}"
 CACHE="$OUT/cache"; APP="$OUT/Dizzy Studio.app"; R="$APP/Contents/Resources"
 mkdir -p "$CACHE"; rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$R/studio/engine" "$R/licences"
 

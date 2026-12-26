@@ -19,7 +19,8 @@ def with_app():
     boss = int(os.environ.get("DIZZY_APP") or 0)
     def look():
         pc.wait_for_end(boss); os.kill(os.getpid(), 15)
-    if boss: pc.tie(); threading.Thread(target=look, daemon=True).start()
+    pc.tie()
+    if boss: threading.Thread(target=look, daemon=True).start()
 def examples():
     """The first start of the app: the hand-made example projects (studio/examples) go into the folder "Examples". Once only, so an example that was deleted stays away."""
     src = os.path.join(HERE, "..", "examples", "projects"); note = HOME and os.path.join(HOME, "examples.json")

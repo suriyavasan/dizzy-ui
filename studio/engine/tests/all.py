@@ -30,4 +30,4 @@ def one(job):
 
 t0 = time.time(); pick = sys.argv[1:] or ALL
 with ThreadPoolExecutor(int(os.environ.get("JOBS", 3))) as ex: R = list(ex.map(one, enumerate(pick, 1)))
-print("ALL PASS" if all(R) else f"{R.count(False)} FAILED", round(time.time() - t0), "s")
+print("ALL PASS" if all(R) else f"{R.count(False)} FAILED", round(time.time() - t0), "s"); sys.exit(not all(R))

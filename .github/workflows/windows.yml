@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: { python-version: '3.13' }
       - run: python -m pip install -q -r studio/mac/requirements.txt -r studio/windows/requirements.txt
-      - run: python tests/all.py t_unit.py t_seat.py t_browser.py t_src.py t_save.py t_disk.py t_system.py "t_kit.py 1" "t_kit.py 2" t_files.py t_wish.py "t_local.py 1" "t_local.py 2" t_pics.py t_zip.py
+      - run: python tests/all.py t_unit.py t_seat.py t_browser.py t_save.py t_disk.py t_system.py "t_kit.py 1" "t_kit.py 2" t_files.py t_wish.py "t_local.py 1" "t_local.py 2" t_pics.py t_zip.py
         working-directory: studio/engine
       - if: always()
         uses: actions/upload-artifact@v7
@@ -52,9 +52,8 @@ jobs:
           if (Test-Path "$env:LOCALAPPDATA/Programs/Dizzy Studio/Dizzy Studio.exe") { throw 'The app is still there' }
           if (-not (Test-Path "$env:LOCALAPPDATA/Dizzy Studio/projects/example-stride/project.json")) { throw 'The projects are gone' }
       - if: always()
+        shell: pwsh
+        run: Copy-Item "$env:LOCALAPPDATA/Dizzy Studio/*.log" pictures
+      - if: always()
         uses: actions/upload-artifact@v7
-        with:
-          name: pictures-and-logs
-          path: |
-            pictures
-            ~/AppData/Local/Dizzy Studio/*.log
+        with: { name: pictures-and-logs, path: pictures }

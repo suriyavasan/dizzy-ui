@@ -15,8 +15,14 @@ const FIELD=/^(title|text|value|badge|hint|icon|max|total)$/,ALSO={name:'title',
 const fix=t=>t.replace(/\{\{\s*([#/=]?)\s*(\w+)\s*\}\}/g,(m,a,k)=>{const q=k==='items'?k:FIELD.test(k)?k:ALSO[k.toLowerCase()]||'';return q?`{{${a}${q}}}`:''});
 const H=K.h,num=v=>/^[\w.%#-]*$/.test(String(v??''))?String(v??''):'';
 const wide=(tag,a)=>/^(div|p)$/i.test(tag)?a.replace(/style=(["'])([^"']*)\1/,(m,q,s)=>/(^|;)\s*(width|flex|min-width)\s*:/.test(s)||!/display\s*:\s*(flex|grid|block)/.test(s)?m:`style=${q}width:-webkit-fill-available;${/padding/.test(s)?'':'padding:0 14px;'}${s}${q}`):a;
+/* data-tap -> a button, up to the end tag that belongs to it: a box inside must not end it early, or the rest of the page falls out of its frame. A button cannot hold another one */
+function taps(t,pre){for(let m,n=0;n<200&&(m=/<(\w+)([^>]*?) data-tap(?:="[^"]*")?([^>]*)>/.exec(t));n++){const at=m.index,from=at+m[0].length,R=new RegExp(`<(/?)${m[1]}\\b[^>]*>`,'gi');R.lastIndex=from;let d=1,e=null,x;
+    while(d&&(x=R.exec(t))){d+=x[1]?-1:/\/>$/.test(x[0])?0:1;if(!d)e=x}
+    const inner=t.slice(from,e?e.index:from).replace(/ data-tap(?:="[^"]*")?/g,'').replace(/<(\/?)button\b/g,'<$1div');
+    t=t.slice(0,at)+`<button${wide(m[1],m[2]+m[3])}${H.h(pre)}>${inner}</button>`+t.slice(e?e.index+e[0].length:from)}
+  return t}
 function fill(t,p,pre=''){t=t.replace(/\{\{#items\}\}([\s\S]*?)\{\{\/items\}\}/g,(m,b)=>(p.items||[]).slice(0,40).map((it,i)=>fill(b,it||{},`items.${i}`)).join(''));
-  t=t.replace(/<(\w+)([^>]*?) data-tap(?:="[^"]*")?([^>]*)>([\s\S]*?)<\/\1>/g,(m,tag,a,b,inner)=>`<button${wide(tag,a+b)}${H.h(pre)}>${inner}</button>`);
+  t=taps(t,pre);
   t=t.replace(/="([^"]*)"/g,(m,v)=>v.includes('{{')?`="${v.replace(/\{\{=?(\w+)\}\}/g,(x,k)=>num(p[k]))}"`:m);   // inside an attribute only plain numbers and words
   t=t.replace(/\{\{=(\w+)\}\}/g,(m,k)=>H.esc(p[k]??''));
   return t.replace(/\{\{icon\}\}/g,()=>H.ic((pre?pre+'.':'')+'icon')).replace(/\{\{(\w+)\}\}/g,(m,k)=>H.t((pre?pre+'.':'')+k))}

@@ -1,22 +1,43 @@
-# Dizzy UI, alpha 0.1
+# Dizzy
 
-Describe a mobile screen in words and get it back as an HTML page. It runs on your own computer through Ollama.
+A small AI that only draws phone screens. Describe one screen of an app or a mobile site and get it back as real HTML, drawn on your own computer. It is an alpha.
 
-## You need
+## Dizzy Studio, the app
+Plan an app, get its screens, change them in words or by hand, tap through them and export them.
+
+| | Download | Needs |
+|---|---|---|
+| **Mac** | [Dizzy-Studio-1.0.0-alpha-mac.dmg](https://github.com/suriyavasan/dizzy-ui/releases/download/v1.0.0-alpha/Dizzy-Studio-1.0.0-alpha-mac.dmg) | Apple chip, macOS 14 or newer |
+| **Windows** | [Dizzy-Studio-1.0.0-alpha-windows.exe](https://github.com/suriyavasan/dizzy-ui/releases/download/v1.0.0-alpha/Dizzy-Studio-1.0.0-alpha-windows.exe) | Windows 10 or 11, 64 bit. A graphics card with 8 GB makes it much faster |
+
+Both need 16 GB of memory and 9 GB of free space. The first start downloads the model from ollama.com (6.6 GB, once). Ollama itself is not needed.
+
+The apps are not signed yet, so your computer asks once:
+- **Mac:** open the app, click Done, then System Settings, Privacy & Security, Open Anyway.
+- **Windows:** More info, then Run anyway.
+
+Tested on one Mac (M2 Pro, 16 GB) and on one of GitHub's Windows machines without a graphics card. There a change to a screen took about five minutes; the same change took one minute on the Mac.
+
+The code is in [`studio/`](studio): `engine` (Python), `prototype` (the page), `mac` and `windows` (how each app is built).
+
+## The model alone, from the command line
+`dizzy` is a small command that asks the model for one page and draws the icons, charts and maps in. It runs through Ollama.
+
+### You need
 - [Ollama](https://ollama.com/download) and Python 3.9 or newer
 - About 7 GB of free disk space and 16 GB of memory
 - Internet when you view a page: the styling (Tailwind) loads from cdn.tailwindcss.com
 
-## Install
+### Install
 Download this repository, then in its folder run:
 ```
 ./install.sh
 ```
 On Windows: `ollama pull suriyanarayananrs/dizzy-ui:alpha`
 
-Tested so far on one Mac only (M2 Pro, 16 GB, Ollama 0.40). Windows and Linux are untested.
+This command was tested on one Mac only (M2 Pro, 16 GB, Ollama 0.40).
 
-## Draw a screen
+### Draw a screen
 ```
 python3 -m dizzy design "iOS app 'Fern', a plant care app. Design the home screen: today's watering tasks, a list of plants with photos, and a tab bar."
 ```
@@ -29,7 +50,7 @@ Good briefs name the platform (iOS or Android), the app and what it does, and li
 
 `ollama run suriyanarayananrs/dizzy-ui:alpha` works too, but icons, charts, maps and photos then show up as empty tags. The `dizzy` command draws them in.
 
-## Review a screenshot (experimental)
+### Review a screenshot (experimental)
 Its quality has not been measured. In our one test it named two small faults and missed the biggest one (every chat bubble on the same side).
 ```
 python3 -m dizzy critique screenshot.png --platform ios

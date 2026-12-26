@@ -1,7 +1,7 @@
 """Stands in for the model so the interface can be tested quickly:  DIZZY_FAKE=1 DIZZY_PORT=8790 python server.py"""
 import glob, json, os, random, re, time
 import agents as A, llm as M, orchestrator as O, walk as W
-P = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../dataset/eval_local/results/design_run19/*.html")))
+P = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../dataset/eval_local/results/design_run19/*.html"))) or [os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests", "data", "0_home.direct.html")]
 def _pass(user):
     """What a planner answers in each pass of the plan, or None when this is something else."""
     if "understand what this person wants" in user: return {} if "fail" in user else {"for": PLAN["for"], "understood": PLAN["understood"], "needs": ["Find a walker who is free today", "Book a time", "Follow what is booked", "Look back at past walks"] + (["Riders pay with cash"] if "cash" in user else []), "facts": PLAN["facts"], "avoid": ["No banners"], "risks": PLAN["risks"]}
