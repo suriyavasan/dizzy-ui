@@ -68,7 +68,7 @@ def show(n): a.js("if($('#home').hidden){DizzyFiles.open();await w(1500)}" + f"$
 show("Table Nine"); a.shot("4-example"); ok("shortcuts say Ctrl", "Ctrl" in str(a.js("return $('#bUndo').title")), a.js("return $('#bUndo').title"))
 a.js("$$('button').find(b=>b.innerText.trim()==='Play').click();await w(2500)"); a.shot("5-play"); a.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));$$('button').find(b=>/^Close/.test(b.innerText.trim()))?.click();await w(800)")
 r = a.ask("Change Osteria Lume to Casa Lume", 60); ok("exact words are changed", a.js("return R().textContent.includes('Casa Lume')"), r)
-show("Stride"); before = a.js("return R().querySelector('.m').innerHTML"); r = a.ask("Add a short tip about warming up", 1500); ok("the real model changes a screen", "| done |" in r and a.js("return R().querySelector('.m').innerHTML") != before, r); time.sleep(2); a.shot("6-model-edit")
+show("Stride"); before = a.js("return R().querySelector('.m').innerHTML"); r = a.ask("Add a short tip about warming up", 3600); ok("the real model changes a screen", "| done |" in r and a.js("return R().querySelector('.m').innerHTML") != before, r); time.sleep(2); a.shot("6-model-edit")
 ok("the model runs from inside the app", "llama-server.exe" in " ".join(running()), running()); ok("no errors on the page", not a.errors, a.errors[:3]); ok("projects are kept", os.path.exists(os.path.join(HOME, "projects", "example-stride", "project.json")))
 print(open(os.path.join(HOME, "model.log"), encoding="utf-8", errors="replace").read()[:1500])
 

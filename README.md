@@ -16,7 +16,7 @@ The apps are not signed yet, so your computer asks once:
 - **Mac:** open the app, click Done, then System Settings, Privacy & Security, Open Anyway.
 - **Windows:** More info, then Run anyway.
 
-Tested on one Mac (M2 Pro, 16 GB) and on one of GitHub's Windows machines without a graphics card. There a change to a screen took about five minutes; the same change took one minute on the Mac.
+Tested on one Mac (M2 Pro, 16 GB) and on one of GitHub's Windows machines without a graphics card. On the Mac a change to a screen took about a minute. On the Windows machine the same change took five minutes once and more than 25 minutes another time, so a graphics card is worth having.
 
 The code is in [`studio/`](studio): `engine` (Python), `prototype` (the page), `mac` and `windows` (how each app is built).
 

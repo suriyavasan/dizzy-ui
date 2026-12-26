@@ -25,9 +25,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with: { name: engine-logs, path: studio/engine/tests/out }
   app:
-    name: Build, install and use
+    name: Build
     runs-on: windows-2025
-    timeout-minutes: 100
+    timeout-minutes: 30
     env: { PYTHONUTF8: '1' }
     steps:
       - uses: actions/checkout@v7
@@ -36,24 +36,60 @@ jobs:
       - run: python studio/windows/build.py
       - uses: actions/upload-artifact@v7
         with: { name: windows-installer, path: "studio/windows/build/Dizzy-Studio-*", compression-level: 0 }
+  use:
+    name: Install and use
+    needs: app
+    runs-on: windows-2025
+    timeout-minutes: 100
+    env: { PYTHONUTF8: '1' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - uses: actions/download-artifact@v7
+        with: { name: windows-installer, path: installer }
       - name: Install without questions
         shell: pwsh
         run: |
-          $f = Get-Item studio/windows/build/Dizzy-Studio-*.exe
+          $f = Get-Item installer/Dizzy-Studio-*.exe
           $p = Start-Process $f -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
           if ($p.ExitCode) { exit $p.ExitCode }
           Get-ChildItem "$env:LOCALAPPDATA/Programs/Dizzy Studio" | Select-Object Name, Length
       - run: python -m pip install -q websockets
       - run: python studio/windows/check.py pictures
-      - name: Uninstall, projects stay
-        shell: pwsh
-        run: |
-          Start-Process "$env:LOCALAPPDATA/Programs/Dizzy Studio/unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait; Start-Sleep 5
-          if (Test-Path "$env:LOCALAPPDATA/Programs/Dizzy Studio/Dizzy Studio.exe") { throw 'The app is still there' }
-          if (-not (Test-Path "$env:LOCALAPPDATA/Dizzy Studio/projects/example-stride/project.json")) { throw 'The projects are gone' }
       - if: always()
         shell: pwsh
         run: Copy-Item "$env:LOCALAPPDATA/Dizzy Studio/*.log" pictures
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: pictures-and-logs, path: pictures }
+  uninstall:
+    name: Install and uninstall, projects stay
+    needs: app
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { name: windows-installer, path: installer }
+      - name: Install without questions
+        shell: pwsh
+        run: |
+          $f = Get-Item installer/Dizzy-Studio-*.exe
+          $p = Start-Process $f -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($p.ExitCode) { exit $p.ExitCode }
+          Get-ChildItem "$env:LOCALAPPDATA/Programs/Dizzy Studio" | Select-Object Name, Length
+      - name: Open and close it
+        shell: pwsh
+        run: |
+          $p = Start-Process "$env:LOCALAPPDATA/Programs/Dizzy Studio/Dizzy Studio.exe" -PassThru; Start-Sleep 25
+          if ($p.HasExited) { throw 'It closed by itself' }
+          $null = $p.CloseMainWindow(); Start-Sleep 10
+          if (-not $p.HasExited) { throw 'It did not close' }
+          New-Item -Force -ItemType File "$env:LOCALAPPDATA/Dizzy Studio/projects/mine/project.json" | Out-Null
+      - name: Uninstall
+        shell: pwsh
+        run: |
+          Start-Process "$env:LOCALAPPDATA/Programs/Dizzy Studio/unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait; Start-Sleep 8
+          if (Test-Path "$env:LOCALAPPDATA/Programs/Dizzy Studio/Dizzy Studio.exe") { throw 'The app is still there' }
+          if (-not (Test-Path "$env:LOCALAPPDATA/Dizzy Studio/projects/mine/project.json")) { throw 'The projects are gone' }
+          Get-ChildItem "$env:LOCALAPPDATA/Dizzy Studio" | Select-Object Name

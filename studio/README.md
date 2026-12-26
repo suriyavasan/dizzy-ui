@@ -7,6 +7,11 @@ The app around the model. It plans an app, asks the model for one screen at a ti
 - `mac/build.sh` and `windows/build.py`: make the installers. Each folder has its own README.
 - `engine/tests/`: `python tests/all.py t_unit.py t_kit.py` runs checks with a stand-in for the model (it needs `mac/requirements.txt` and Chrome or Edge).
 
-Everything people make stays on their own computer. Two things go online only when they are switched on or used: the online planning helper, and searching for photos.
+Projects are kept on the person's own computer and the model runs there. What goes online:
+- The model, once, from ollama.com.
+- Fonts, from Google Fonts.
+- Photo search (Wikimedia Commons, Openverse, or Pexels with a key): only the words of the picture, such as "ramen bowl". A project can be set to use only the photos that come with the app.
+- The online planning helper: off until it is switched on. Then the idea and the plan go to free public services, or to a service of the person's own.
+- Web pages and Wikipedia, when they are given or looked up as a source.
 
 Other people's work in here: `engine/refs-LICENSE.txt`, `prototype/library/icons/LICENSES.md`, `prototype/library/photos/LICENSES.md`, `mac/licences`.
