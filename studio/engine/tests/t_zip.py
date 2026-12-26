@@ -1,0 +1,30 @@
+"""Share: one click makes one zip. Everything the coding agent needs is in it, nothing points outside, and the prototype in it plays."""
+import base64, io, json, os, re, shutil, sys, time, zipfile
+from hand import *
+
+p = Hand("zip"); ok = p.ok; p.kit("look"); O = p.O
+# an own wish, a comment and a tap made by hand have to arrive too
+p.js("$('#ask').value='Say good evening instead';$('#ask').dispatchEvent(new Event('input',{bubbles:true}));$('#dock').requestSubmit();await w(400)"); p.wait("document.querySelector('#run').hidden&&!DizzyAgent.running", 40)
+t0 = time.time(); p.js("window.__say=[];const f=DizzyZip.make;$('#bShare').click();await w(120);window.__first=[$('#shz')?.innerText,!!$('#szp')]"); ok("it starts at once, without a question", p.js("return window.__first[1]") and "design.zip" in p.js("return window.__first[0]"), p.js("return window.__first"))
+p.shot(O + "/1_working.png"); ok("the zip is made", p.wait("document.querySelector('#shz.done')", 60), p.js("return $('#shz')?.innerText")); print("   ", round(time.time() - t0, 1), "s"); time.sleep(.4); p.shot(O + "/2_done.png")
+say = p.js("return $('#shz').innerText"); ok("it says to give it to an agent", "give the zip to a coding agent" in say and "AGENTS.md" in say, say)
+b = p.js("const f=new FileReader();return await new Promise(r=>{f.onload=()=>r(f.result);f.readAsDataURL(window.__zip.blob)})").split(",")[1]; raw = base64.b64decode(b); open(O + "/app.zip", "wb").write(raw)
+Z = zipfile.ZipFile(io.BytesIO(raw)); N = Z.namelist(); ok("a sound zip", Z.testzip() is None and len(N) == len(set(N)), N); top = N[0].split("/")[0]; G = {n[len(top) + 1:]: Z.read(n) for n in N}; T = {k: v.decode() for k, v in G.items() if not k.endswith((".png", ".jpg", ".jpeg", ".webp"))}
+need = ["README.md", "AGENTS.md", "CLAUDE.md", "index.html", "spec/app.json", "spec/screens.md", "spec/behaviour.md", "design/tokens.json", "design/tokens.css", "design/measures.md", "design/design-system.md", "design/screens.css", "design/fonts.css", "brief/brief.md", "brief/requests.md"]
+ok("all files are there", not [n for n in need if n not in G], [n for n in need if n not in G]); S = json.loads(T["spec/app.json"]); L = S["screens"]
+ok("every screen: data, page and picture", len(L) == 4 and all(x["html"] in G and x["picture"] in G and G[x["picture"]][:4] == b"\x89PNG" and len(G[x["picture"]]) > 15000 for x in L), [(x["name"], len(G.get(x["picture"], b""))) for x in L])
+ok("what each screen is for", all(x["purpose"] and x["components"] for x in L), [x["name"] for x in L if not x["purpose"]]); names = {x["name"] for x in L}
+opens = [t["opens"] for x in L for t in x["taps"] if t.get("opens")]; ok("taps lead to screens by name", opens and all(o in names or o == "(back)" for o in opens), opens)
+ok("words of a tap do not run together", "Mia Torres · 4.9, 212 walks" in T["spec/screens.md"], T["spec/screens.md"][:1500]); ok("the send button is ready again", p.js("return $('#send').getAttribute('aria-label')") == "Send"); ok("no inside names leak", not re.search(r'"(_s|_ok|_d|_x)"|data-p=|undefined|\[object', T["spec/app.json"] + T["spec/screens.md"] + T["spec/behaviour.md"] + T["AGENTS.md"] + T["brief/brief.md"] + T["brief/requests.md"] + "".join(T[x["html"]] for x in L)), re.findall(r'.{40}(?:undefined|\[object).{40}', "".join(T.values()))[:3])
+ok("the request is written down", "Say good evening instead" in T["brief/requests.md"], T["brief/requests.md"][:900]); ok("facts and idea", "dog walker" in T["brief/brief.md"] and "## Flows" in T["brief/brief.md"], T["brief/brief.md"][:600])
+refs = {("assets/" + m) for x in L for m in re.findall(r"\.\./assets/([\w./-]+)", T[x["html"]])} | set(re.findall(r'"file": "(assets/[^"]+)"', T["spec/app.json"])); ok("every picture that is named is inside", refs and not [r for r in refs if r not in G], [r for r in refs if r not in G]); ok("icons as files", len([n for n in G if n.startswith("assets/icons/")]) >= 3, [n for n in G if "icons" in n])
+c = json.loads(T["design/tokens.json"])["color"]["role"]; ok("dark is really dark", c["bg"]["$value"]["light"] > "#d" and c["bg"]["$value"]["dark"] < "#4" and c["text"]["$value"]["dark"] > "#c" and "prefers-color-scheme: dark" in T["design/tokens.css"], c["bg"]); ok("only used styles", 4000 < len(T["design/screens.css"]) < 60000, len(T["design/screens.css"]))
+ok("sizes of every part", T["design/measures.md"].count("\n## ") >= 8 and "padding" in T["design/measures.md"], T["design/measures.md"][:900]); used = set(re.findall(r'data-icon="([\w-]+)"', "".join(T[x["html"]] for x in L))); print("    icons drawn", sorted(used), "in the zip", [n[13:-4] for n in G if n.startswith("assets/icons/")])
+ok("nothing points at this Mac", not [k for k, v in T.items() if re.search(r"127\.0\.0\.1|localhost|/Users/|library/photos|api/pic", v)], [k for k, v in T.items() if re.search(r"127\.0\.0\.1|localhost|/Users/|library/photos|api/pic", v)])
+print("   ", len(G), "files,", round(len(raw) / 1e6, 2), "MB")
+if os.path.isdir(O + "/x"): shutil.rmtree(O + "/x")
+Z.extractall(O + "/x"); q = "file://" + O.replace(" ", "%20") + "/x/" + top
+e = Page(q + "/index.html", 390, 844, dark=False); ok("the prototype plays", e.wait("document.querySelector('.m')", 15) and not e.js("return performance.getEntriesByType('resource').map(x=>x.name).filter(x=>x.startsWith('http'))") and not e.errors, e.errors[:2]); e.shot(O + "/3_index.png"); e.go(q + "/" + L[0]["html"]); time.sleep(.5); e.shot(O + "/4_page.png")
+ok("a page of a screen stands alone", e.js("const r=document.querySelector('.phone').getBoundingClientRect();return r.width===390&&[...document.images].every(i=>i.naturalWidth>0)&&document.querySelectorAll('[data-c]').length>3") and not e.js("return performance.getEntriesByType('resource').map(x=>x.name).filter(x=>x.startsWith('http'))")); e.close()
+open(O + "/4_picture.png", "wb").write(G[L[0]["picture"]])
+p.key("Escape"); time.sleep(.3); ok("Escape closes it", not p.js("return !!$('#shz')")); p.js("$('#bShare').click();await w(150);$('#bShare').click();await w(400)"); ok("a second click stops it", not p.js("return !!$('#shz')")); p.end()

@@ -1,0 +1,60 @@
+# Builds the Windows app on GitHub's own Windows machine, installs it there, and uses it with the real model.
+name: Windows app
+on:
+  push:
+    branches: [main, studio]
+    paths: ['studio/**', 'dataset/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: "windows-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  engine:
+    name: Engine checks (no model)
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env: { PYTHONUTF8: '1', JOBS: '3' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - run: python -m pip install -q -r studio/mac/requirements.txt -r studio/windows/requirements.txt
+      - run: python tests/all.py t_unit.py t_seat.py t_browser.py t_src.py t_save.py t_disk.py t_system.py "t_kit.py 1" "t_kit.py 2" t_files.py t_wish.py "t_local.py 1" "t_local.py 2" t_pics.py t_zip.py
+        working-directory: studio/engine
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: engine-logs, path: studio/engine/tests/out }
+  app:
+    name: Build, install and use
+    runs-on: windows-2025
+    timeout-minutes: 100
+    env: { PYTHONUTF8: '1' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.13' }
+      - run: python studio/windows/build.py
+      - uses: actions/upload-artifact@v7
+        with: { name: windows-installer, path: "studio/windows/build/Dizzy-Studio-*", compression-level: 0 }
+      - name: Install without questions
+        shell: pwsh
+        run: |
+          $f = Get-Item studio/windows/build/Dizzy-Studio-*.exe
+          $p = Start-Process $f -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($p.ExitCode) { exit $p.ExitCode }
+          Get-ChildItem "$env:LOCALAPPDATA/Programs/Dizzy Studio" | Select-Object Name, Length
+      - run: python -m pip install -q websockets
+      - run: python studio/windows/check.py pictures
+      - name: Uninstall, projects stay
+        shell: pwsh
+        run: |
+          Start-Process "$env:LOCALAPPDATA/Programs/Dizzy Studio/unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait; Start-Sleep 5
+          if (Test-Path "$env:LOCALAPPDATA/Programs/Dizzy Studio/Dizzy Studio.exe") { throw 'The app is still there' }
+          if (-not (Test-Path "$env:LOCALAPPDATA/Dizzy Studio/projects/example-stride/project.json")) { throw 'The projects are gone' }
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-and-logs
+          path: |
+            pictures
+            ~/AppData/Local/Dizzy Studio/*.log

@@ -1,0 +1,191 @@
+# Starter photos
+
+All photos here are published under CC0 (no rights reserved). They were collected from StockSnap and Wikimedia Commons. The people who took them are named as a courtesy.
+
+- valley-1: Marijana Petrovic, https://stocksnap.io/photo/landscape-mountains-HGKHURAHPM
+- cafe-1: Chiara Pinna, https://stocksnap.io/photo/cafe-coffee-9QXZ4Q9PXX
+- coffee-1: fireskystudios.com, https://stocksnap.io/photo/coffee-beans-OTQJFKY0L7
+- espresso-1: Blake Verdoorn, https://stocksnap.io/photo/espresso-coffee-RKVW9F72PL
+- dining-1: Medhat Ayad, https://stocksnap.io/photo/architecture-house-9QLIF5KSSQ
+- campfire-1: Alex Holt, https://stocksnap.io/photo/coffee-mug-M4PI6CXDDP
+- pasta-1: Eaters Collective, https://stocksnap.io/photo/food-plate-LF3YEO5Q13
+- latte-1: Sergey Zolkin, https://stocksnap.io/photo/coffee-latte-MK3VLNK8NA
+- spaghetti-1: Mali Maeder, https://stocksnap.io/photo/food-pasta-K5SKTOQN0U
+- sneakers-1: Kasia Serbin, https://stocksnap.io/photo/clothes-sneakers-1U68PK9DJ0
+- desk-1: Lisa Fotios, https://stocksnap.io/photo/laptop-desk-JCXQS3IVWD
+- office-1: The Building Envelope, https://stocksnap.io/photo/city-street-CEX4LAQDOI
+- baby-1: Direct Media, https://stocksnap.io/photo/baby-girl-GAK2YUNXU0
+- street-1: Matt Moloney, https://stocksnap.io/photo/city-street-6QU7FT1ANZ
+- desk-2: Lauren Mancke, https://stocksnap.io/photo/macbook-laptop-F7OLW2SG0C
+- coffee-2: Leeroy, https://stocksnap.io/photo/coffee-cafe-ME0VNF7K74
+- pizza-1: Pawel Kadysz, https://stocksnap.io/photo/pizza-food-R926LU1YEA
+- man-1: Direct Media, https://stocksnap.io/photo/business-man-7BQNRHB6EX
+- jeans-1: Brooke Cagle, https://stocksnap.io/photo/girl-woman-BD31KHIDA7
+- sofa-1: Kristin Hardwick, https://stocksnap.io/photo/couch-furniture-TQNWBTLHLY
+- breakfast-1: Julian Jagtenberg, https://stocksnap.io/photo/food-eat-E9J942MYLS
+- man-2: Direct Media, https://stocksnap.io/photo/business-man-IVZBYWKEFM
+- bicycle-1: Alisa Anton, https://stocksnap.io/photo/bike-bicycle-RAI8L2JACH
+- living-1: Dane Deaner, https://stocksnap.io/photo/house-interior-M235DH8I3H
+- night-1: Zachary Staines, https://stocksnap.io/photo/city-street-YHT5EIS8XR
+- living-2: Jaros%u0142aw%20Ceborski, https://stocksnap.io/photo/interior-living-6SMA09U7Y8
+- yoga-1: Dominik%20Wycis%u0142o, https://stocksnap.io/photo/yoga-fitness-4S23GF9HGW
+- new-1: World Travel Adventures, https://stocksnap.io/photo/city-street-ESBMITFJBX
+- beef-1: ela haney, https://stocksnap.io/photo/food-plate-6TNB3XAVPW
+- shoes-1: Markus Spiske, https://stocksnap.io/photo/leather-shoes-DC246EC89C
+- business-1: The Lazy Artist Gallery, https://stocksnap.io/photo/man-sunglasses-UBLCZML3J9
+- salad-1: JESHOOTS.com, https://stocksnap.io/photo/fork-chicken-FDCDEAE61C
+- woman-1: Direct Media, https://stocksnap.io/photo/business-woman-S81ZPXJZUU
+- pour-1: Caio Resende, https://stocksnap.io/photo/silhouette-coffee-58W79YWLRL
+- cake-1: Adrianna Calvo, https://stocksnap.io/photo/cake-dessert-NYBRCP91R9
+- man-3: Matt Moloney, https://stocksnap.io/photo/smiling-man-3LMPSCJQGQ
+- latte-2: Nolan Issac, https://stocksnap.io/photo/coffee-latte-RP0EJV51J6
+- city-1: FOCA Stock, https://stocksnap.io/photo/city-street-0B2NQBESQI
+- armchair-1: Tim Wright, https://stocksnap.io/photo/house-interior-XCOZ3XTV7M
+- flowers-1: Mike Birdy, https://stocksnap.io/photo/home-house-UO87523H3M
+- office-2: Dan Gold, https://stocksnap.io/photo/living-room-BI0P6D3WL9
+- meditation-1: Matthew Henry, https://stocksnap.io/photo/people-woman-AYWO7QN7K7
+- new-2: Jeffrey Betts, https://stocksnap.io/photo/city-streets-MSVLDUQDB6
+- sunset-1: Kristopher Allison, https://stocksnap.io/photo/yoga-fitness-J1T8WY80SV
+- yoga-2: Burst, https://stocksnap.io/photo/woman-hand-ATT4GGBYIK
+- living-3: Mike Birdy, https://stocksnap.io/photo/house-home-6KJ12UWOKQ
+- misty-1: Jay Mantri, https://stocksnap.io/photo/landscape-mountains-MSJTURMZ7Y
+- doctor-1: Direct Media, https://stocksnap.io/photo/female-doctor-WINC1QDMT4
+- yoga-3: Burst, https://stocksnap.io/photo/woman-yoga-ZM6UUXW2SB
+- beach-1: Matthew Kane, https://stocksnap.io/photo/yoga-fitness-P4K7E7G61E
+- mountain-1: Markus Spiske, https://stocksnap.io/photo/landscape-mountains-B55A84FE19
+- armchair-2: Lauren Mancke, https://stocksnap.io/photo/piano-keyboard-41AG8AS7OG
+- fjord-1: Julia Caesar, https://stocksnap.io/photo/landscape-mountains-RKS9M8PY0X
+- salmon-1: Lukasz Kowalewski, https://stocksnap.io/photo/salmon-fish-AV3IUF5EDB
+- fish-1: Dana Tentis, https://stocksnap.io/photo/food-recipe-G8QICMKLUV
+- bedroom-1: Breather, https://stocksnap.io/photo/home-house-87ONRC5PWV
+- mountain-2: Scott Webb, https://stocksnap.io/photo/landscape-mountains-KC4VWXTOYP
+- mountains-1: Jesse Bowser, https://stocksnap.io/photo/landscape-mountains-XAF4EJWXPC
+- lake-1: Jay Mantri, https://stocksnap.io/photo/landscape-mountains-E1HNCPBWKL
+- loft-1: Justin Schüler, https://stocksnap.io/photo/house-interior-NF6P1OX124
+- woman-2: Direct Media, https://stocksnap.io/photo/business-woman-FPQIEQBMPA
+- lake-2: Jay Mantri, https://stocksnap.io/photo/landscape-mountains-S5AOW0QAEM
+- lake-3: Jeff Hollett, https://stocksnap.io/photo/landscape-mountain-B028VXG7BC
+- cappuccino-1: Drew Coffman, https://stocksnap.io/photo/coffee-latte-D322D377AD
+- shoes-2: Krzysztof%20Puszczy%u0144ski, https://stocksnap.io/photo/shoes-belt-GCS47F1KL2
+- snowy-1: Jeffrey Betts, https://stocksnap.io/photo/city-streets-UJ82B81FZA
+- tea-1: PICSELI, https://stocksnap.io/photo/coffee-book-8MGELU7YZK
+- lake-4: Daniel Roe, https://stocksnap.io/photo/landscape-mountains-42HBC4OR23
+- bridge-1: Burst, https://stocksnap.io/photo/city-street-CXHFSUEGUP
+- yoga-4: Aral Tasher, https://stocksnap.io/photo/yoga-pose-PDCKFINKM5
+- living-4: Kristin Hardwick, https://stocksnap.io/photo/coffee-table-L4SNGYZWL4
+- hills-1: Noe Araujo, https://stocksnap.io/photo/landscape-mountains-JY3LR3JW1H
+- door-1: Christian Koch, https://stocksnap.io/photo/city-street-KZMWREWV7Y
+- fitness-1: Christopher Campbell, https://stocksnap.io/photo/girl-woman-SA20YXQRC4
+- road-1: Lerone Pieters, https://stocksnap.io/photo/city-street-LAVXQK6AUP
+- restaurant-1: Leeroy, https://stocksnap.io/photo/food-eating-E5B75F3633
+- shirt-1: Angelina Litvin, https://stocksnap.io/photo/fashion-clothes-FUCDX0FBLZ
+- sneakers-2: Redd Angelo, https://stocksnap.io/photo/converse-shoes-O9UAOILDA2
+- arctic-1: Anders%20Jild%E9n, https://stocksnap.io/photo/landscape-mountains-YYLSL51ARF
+- yoga-5: Matthew Kane, https://stocksnap.io/photo/yoga-fitness-TQTOTOJOMV
+- yoga-6: Patrick Hendry, https://stocksnap.io/photo/taichee-yoga-D8SW90PLFX
+- reading-1: Kari Shea, https://stocksnap.io/photo/house-interior-W36Z806O9S
+- green-1: Veri Ivanova, https://stocksnap.io/photo/landscape-mountains-RLU4BWUZHK
+- smiling-1: Matt Moloney, https://stocksnap.io/photo/smiling-woman-W6GFOSFAXA
+- coffee-3: Hello Goodbye, https://stocksnap.io/photo/coffee-cappuccino-UXO5P8KFS5
+- rock-1: David Marcu, https://stocksnap.io/photo/landscape-mountains-33F56818DB
+- hiking-1: Jonathan Pendleton, https://stocksnap.io/photo/shoes-pants-MGUGNKOEG2
+- chicken-1: Alex Munsell, https://stocksnap.io/photo/steak-potatoes-WYGI6J1B0S
+- handstand-1: Chevanon, https://stocksnap.io/photo/people-woman-57QWHNUV95
+- mountain-3: Gez Xavier Mansfield, https://stocksnap.io/photo/landscape-mountains-834M6A6ZRD
+- white-1: Daria Nepriakhina, https://stocksnap.io/photo/shoes-sneakers-DPNQ3PEKA0
+- plant-1: Dan Gold, https://stocksnap.io/photo/living-room-Q3N84SQ4YQ
+- running-1: Joseph Barrientos, https://stocksnap.io/photo/shoes-sneakers-BVJ82E1ILO
+- green-2: Jeremy Cai, https://stocksnap.io/photo/landscape-mountains-A705A4EC24
+- paragliding-1: Vincentiu Solomon, https://stocksnap.io/photo/landscape-mountains-6EJBLMF3IA
+- hiker-1: Daniel Roe, https://stocksnap.io/photo/landscape-mountains-49DRZB7NUN
+- cheese-1: JESHOOTS.com, https://stocksnap.io/photo/pizza-cheese-13DA5BCDFE
+- forest-1: Redd Angelo, https://stocksnap.io/photo/trees-branches-IF5KLYRPJT
+- man-4: Kristin Hardwick, https://stocksnap.io/photo/black-portrait-T8VNJRQH7F
+- athlete-1: Scott Webb, https://stocksnap.io/photo/girl-woman-373LUTBH99
+- stethoscope-1: Negative Space, https://stocksnap.io/photo/stethoscope-medical-9M1HWW2JFV
+- team-1: Direct Media, https://stocksnap.io/photo/business-man-DAAZROYMQN
+- stocks-1: Negative Space, https://stocksnap.io/photo/stockmarket-charts-G3YOGRBLF3
+- analytics-1: Marc Chouinard, https://stocksnap.io/photo/business-working-PHE63L27S6
+- restaurant-2: Jay Wennington, https://stocksnap.io/photo/restaurant-food-47E77904CB
+- valley-2: shontz photography, https://stocksnap.io/photo/landscape-mountains-75A56CBD5E
+- forest-2: Jay Mantri, https://stocksnap.io/photo/landscape-mountains-GI4HC0TIXR
+- cafe-2: Jeff Sheldon, https://stocksnap.io/photo/coffee-cafe-8C35014CE3
+- thanksgiving-1: Element5 Digital, https://stocksnap.io/photo/thanksgiving-autumn-FAOI1VDJBI
+- plank-1: Matthew Henry, https://stocksnap.io/photo/people-woman-ZCCL3FPLOX
+- party-1: Ali Inay, https://stocksnap.io/photo/breakfast-food-OC8WX0E0X3
+- team-2: Direct Media, https://stocksnap.io/photo/business-woman-2NK9HRLBCC
+- sunset-2: Johannes Plenio, https://commons.wikimedia.org/wiki/File:Bare_tree_during_sunset.jpg
+- mountain-4: Sam Ferrara samferrara, https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_(Unsplash).jpg
+- blossom-1: averie woodard averieclaire, https://commons.wikimedia.org/wiki/File:Averie_woodard_2016_(Unsplash).jpg
+- forest-3: Brownie brownie, https://commons.wikimedia.org/wiki/File:Green_coniferous_forest_(Unsplash).jpg
+- restaurant-3: Toa Heftiba heftiba, https://commons.wikimedia.org/wiki/File:The_invisible_attendant_(Unsplash).jpg
+- laptop-1: Thomas Lefebvre imthebear, https://commons.wikimedia.org/wiki/File:Typing_on_a_mac_(Unsplash).jpg
+- cocktail-1: Adam Jaime arobj, https://commons.wikimedia.org/wiki/File:Bartender_making_a_cocktail_(Unsplash).jpg
+- river-1: Justin Cron justincron, https://commons.wikimedia.org/wiki/File:Stimpson_Family_Nature_Reserve,_Bellingham,_United_States_(Unsplash).jpg
+- hummingbird-1: Roger Burkhard roger_burkhard, https://commons.wikimedia.org/wiki/File:Roger_Burkhard_2015-04-02_(Unsplash).jpg
+- houseplant-1: Lucas Alexander lucasalexander, https://commons.wikimedia.org/wiki/File:Bright_windowsill_(Unsplash).jpg
+- forest-4: Pacific Austin _pacifist, https://commons.wikimedia.org/wiki/File:Fog_descending_on_a_pine_forest_(Unsplash).jpg
+- woman-3: Christopher Campbell chrisjoelcampbell, https://commons.wikimedia.org/wiki/File:Brunette_woman_portrait_(Unsplash).jpg
+- food-1: Ali Inay inayali, https://commons.wikimedia.org/wiki/File:Brunching_with_Friends_(Unsplash).jpg
+- burger-1: Oliur Rahman ultralinx, https://commons.wikimedia.org/wiki/File:Burger_in_a_car_(Unsplash).jpg
+- pasta-2: Eaters Collective eaterscollective, https://commons.wikimedia.org/wiki/File:Plate_of_Pasta_(Unsplash).jpg
+- burger-2: Javier Molina javier1997mo, https://commons.wikimedia.org/wiki/File:Burger,_Fries,_and_Juice_(Unsplash).jpg
+- ice-1: Alex Jones alexjones, https://commons.wikimedia.org/wiki/File:Ice_Cream_Dessert_(Unsplash).jpg
+- dessert-1: Mantra Media mantra_media_ltd, https://commons.wikimedia.org/wiki/File:Gourmet_Dessert_(Unsplash).jpg
+- latte-3: Toa Heftiba heftiba, https://commons.wikimedia.org/wiki/File:Latte_art_and_blueberries_(Unsplash).jpg
+- burger-3: quentin lagache quentinlagache, https://commons.wikimedia.org/wiki/File:Burgers_and_Fries_(Unsplash).jpg
+- night-2: Alex Bertha alexbertha, https://commons.wikimedia.org/wiki/File:Ranching_under_the_Stars_(Unsplash).jpg
+- desk-3: Oli Dale olidale, https://commons.wikimedia.org/wiki/File:Ruler_and_laptop_on_a_desk_(Unsplash).jpg
+- vinyl-1: Mark Solarski marksolarski, https://commons.wikimedia.org/wiki/File:Vinyl_%2B_Grado_Headphones_(Unsplash).jpg
+- vinyl-2: Mr Cup / Fabien Barral iammrcup, https://commons.wikimedia.org/wiki/File:Vinyl_collection_at_a_record_store_(Unsplash).jpg
+- venice-1: Jonathan Pielmayer jonathanpielmayer, https://commons.wikimedia.org/wiki/File:Venice_cityscape_sunset._(Unsplash).jpg
+- family-1: Andre Hunter dre0316, https://commons.wikimedia.org/wiki/File:Family_standing_by_lake_(Unsplash).jpg
+- friends-1: Harli Marten harlimarten, https://commons.wikimedia.org/wiki/File:Pink_sunset_couple_(Unsplash).jpg
+- books-1: Josh Felise jfelise, https://commons.wikimedia.org/wiki/File:Smiling_in_the_library_(Unsplash).jpg
+- latte-4: Nafinia Putra nputra, https://commons.wikimedia.org/wiki/File:Latte_art_and_laptop_(Unsplash).jpg
+- latte-5: Drew Coffman drewcoffman, https://commons.wikimedia.org/wiki/File:Latte_art_on_cappuccino_(Unsplash).jpg
+- latte-6: Drew Coffman drewcoffman, https://commons.wikimedia.org/wiki/File:Two_Hands_Cafe_latte_art_(Unsplash).jpg
+- barber-1: Phùng Hải pminhai, https://commons.wikimedia.org/wiki/File:Head_shaved_by_barber_(Unsplash).jpg
+- houseplant-2: Charles Deluvio charlesdeluvio, https://commons.wikimedia.org/wiki/File:Lucky_Cat_(Unsplash).jpg
+- tower-1: Scott Webb scottwebb, https://commons.wikimedia.org/wiki/File:CN_Tower,_Toronto,_Canada_(Unsplash_DJ_kOgH5u0o).jpg
+- living-5: Stephen Di Donato sdidonato, https://commons.wikimedia.org/wiki/File:Furnished_living_room._(Unsplash).jpg
+- library-1: Davide Cantelli cant89, https://commons.wikimedia.org/wiki/File:Library_Books_Bookshelves_(Unsplash).jpg
+- ocean-1: WestBoundary Photography chris gill chris7520, https://commons.wikimedia.org/wiki/File:Point_Arena,_United_States_(Unsplash).jpg
+- desert-1: POOYAN ESHTIAGHI pyeshtiaghi, https://commons.wikimedia.org/wiki/File:Shahdad_desert_(Unsplash).jpg
+- books-2: Aleksi Tappura a, https://commons.wikimedia.org/wiki/File:Uppsala_Library_(Unsplash).jpg
+- daisies-1: chaithanya krishnan chaithanya_krishnan, https://commons.wikimedia.org/wiki/File:Fragrant_chamomile_(Unsplash).jpg
+- flowers-2: Keilidh Ewan keilidhewan, https://commons.wikimedia.org/wiki/File:Keilidh_Ewan_2016_(Unsplash).jpg
+- cherry-1: Anthony DELANOIX anthonydelanoix, https://commons.wikimedia.org/wiki/File:Spring_flower_blossoms_on_branch_(Unsplash).jpg
+- houseplant-3: Greg Weaver greglweaver, https://commons.wikimedia.org/wiki/File:Overgrown_Houseplant_(Unsplash).jpg
+- smiling-2: Autumn Goodman auttgood, https://commons.wikimedia.org/wiki/File:Mother_Nature,_Summer_(Unsplash).jpg
+- cactus-1: Milada Vigerova mili_vigerova, https://commons.wikimedia.org/wiki/File:Milada_Vigerova_2016-03-31_(Unsplash).jpg
+- painting-1: Clem Onojeghuo clemono2, https://commons.wikimedia.org/wiki/File:Woman_Sketch_Man_Portrait_(Unsplash).jpg
+- football-1: Nathan Shively shivelycreative, https://commons.wikimedia.org/wiki/File:Football_players_on_field_(Unsplash).jpg
+- children-1: Aman Shrivastava amansks91, https://commons.wikimedia.org/wiki/File:Good_Old_School_Friends_(Unsplash).jpg
+- cocktail-2: Adam Jaime arobj, https://commons.wikimedia.org/wiki/File:Cocktail_orange_drink_(Unsplash).jpg
+- fern-1: Jordan Sanchez jordaneil, https://commons.wikimedia.org/wiki/File:Family_Fern_(Unsplash).jpg
+- bridge-2: Oleg Kuzmin skytta, https://commons.wikimedia.org/wiki/File:Oleg_Kuzmin_2016_(Unsplash).jpg
+- man-5: Foto Sushi fotosushi, https://commons.wikimedia.org/wiki/File:Gray-haired_man_portrait_(Unsplash).jpg
+- chef-1: Nick Karvounis nickkarvounis, https://commons.wikimedia.org/wiki/File:Sushi_chefs_in_black_and_white_(Unsplash).jpg
+- forest-5: Anton Gudkov apgudkov, https://commons.wikimedia.org/wiki/File:Forest_clearing_from_above_1_(Unsplash).jpg
+- train-1: James Best jim_at_jibba, https://commons.wikimedia.org/wiki/File:James_Best_2015_(Unsplash).jpg
+- cocktail-3: Jez Timms jeztimms, https://commons.wikimedia.org/wiki/File:Cocktail_beverage_juice_(Unsplash).jpg
+- hotel-1: Markus Spiske markusspiske, https://commons.wikimedia.org/wiki/File:Hotel_bedroom_windows_(Unsplash).jpg
+- airplane-1: Andreas Weiland aweiland, https://commons.wikimedia.org/wiki/File:Airplane_from_below_(Unsplash).jpg
+- tent-1: Jamison McAndie jamomca, https://commons.wikimedia.org/wiki/File:Desert_Stargazing_(Unsplash).jpg
+- cocktail-4: Joseph Gonzalez miracletwentyone, https://commons.wikimedia.org/wiki/File:Macro_view_of_cocktail_(Unsplash).jpg
+- yogurt-1: Milada Vigerova mili_vigerova, https://commons.wikimedia.org/wiki/File:Fruity_dessert_in_a_jar_(Unsplash).jpg
+- tent-2: adore chang adorechang, https://commons.wikimedia.org/wiki/File:Tent_(Unsplash).jpg
+- mural-1: Maxime Bhm maximebhm, https://commons.wikimedia.org/wiki/File:Artist_spray_painting_flowers_(Unsplash).jpg
+- tent-3: Adam Eggleston madera_outdoor, https://commons.wikimedia.org/wiki/File:Night_Photo_at_Vantage_(Unsplash).jpg
+- hotel-2: Gabriel Ghnassia gabrielghnassia, https://commons.wikimedia.org/wiki/File:Hotel_resort_in_sunlight_(Unsplash).jpg
+- boat-1: Callum Chapman callumchapman, https://commons.wikimedia.org/wiki/File:Corfu_boat_(Unsplash).jpg
+- tent-4: Sam X samx, https://commons.wikimedia.org/wiki/File:Green_tent_on_a_snow_covered_mountain_(Unsplash).jpg
+- boat-2: Are R verdurousar, https://commons.wikimedia.org/wiki/File:Floating_boat_(Unsplash).jpg
+- pink-1: NeONBRAND neonbrand, https://commons.wikimedia.org/wiki/File:Arts_District,_Las_Vegas,_United_States_(Unsplash).jpg
+- living-6: Jarosław Ceborski jarson, https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg
+- train-2: Piron Guillaume gpiron, https://commons.wikimedia.org/wiki/File:Train_Station,_Liege,_Belgium_(Unsplash).jpg
+- cabin-1: frigid frigid, https://commons.wikimedia.org/wiki/File:A_tent_in_the_snow_at_Stevens_Pass_(Unsplash).jpg
+- bird-1: Pritiranjan Maharana pritiranjan101, https://commons.wikimedia.org/wiki/File:Bird_on_branch_(Unsplash).jpg
+- burger-4: Markus Spiske markusspiske, https://commons.wikimedia.org/wiki/File:Veggie_burger_on_plate_(Unsplash).jpg
+- vinyl-3: Samuel Zeller samuelzeller, https://commons.wikimedia.org/wiki/File:Orange_vinyl_and_stylus_(Unsplash).jpg

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Dizzy Studio prototype</title>
+<meta name="claude:search" content="Clickable prototype of Dizzy Studio, an app design tool built around a playable phone. Add parts from a library of 208 phone components, draw with frames, shapes and a pen, change text, icons, looks and spacing by hand, play the flow, edit the design system, and save the prototype as one HTML file. Grey editor look like a design tool. The AI model is not connected.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="logo-tile.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" id="gf"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="shell.css"></head><body>
+<header id="top">
+  <button class="ib only-s" id="bLeft" aria-label="Flows"></button>
+  <button class="tx" id="bHome" title="All projects"></button><i class="sl" aria-hidden="true"></i><button class="tx" id="pname" title="Project menu" aria-haspopup="menu">Dizzy Studio</button>
+  <span class="sp"></span>
+  <div class="seg" id="side" role="group" aria-label="Side"><button data-v="plan" data-ic="plan" title="Plan" aria-pressed="false">Plan</button><button data-v="screens" data-ic="screens" title="Screens" aria-pressed="true">Screens</button><button data-v="board" data-ic="board" title="Board" aria-pressed="false">Board</button><button data-v="ds" data-ic="system" title="Design system" aria-pressed="false">Design system</button></div>
+  <span class="sp"></span>
+  <button class="ib" id="bUndo" aria-label="Undo" title="Undo (⌘Z)"></button><button class="ib" id="bRedo" aria-label="Redo" title="Redo (⇧⌘Z)"></button>
+  <label class="sel"><span class="vh">Phone</span><select id="dev"></select></label>
+  <button class="sec" id="bShare"></button>
+  <button class="pri" id="bPlay">Play</button>
+  <button class="ib only-s" id="bRight" aria-label="Edit panel"></button>
+</header>
+<p id="toast" role="status"></p>
+<main id="work">
+  <aside id="left" aria-label="Flows"></aside>
+  <section id="stage" aria-label="Phone">
+    <div id="phones"></div><div id="board" hidden></div><div id="ov" aria-hidden="false"></div>
+    <button class="nav" id="prev" aria-label="Back"></button><button class="nav" id="next" aria-label="Next screen"></button>
+    <div id="cmp2" hidden></div><div id="run" role="status" hidden></div><div id="pbar" role="group" aria-label="Playing" hidden></div>
+    <form id="dock"><div class="tools" id="tools" role="group" aria-label="Tools"></div>
+      <div id="cbox"><div id="bxc" hidden></div><label class="vh" for="ask">Tell the agent what you want</label><textarea id="ask" rows="1" autocomplete="off"></textarea><div id="bxo" hidden></div>
+        <div id="bxs"><button type="button" class="ib" id="bxp" aria-label="Add something" title="Add a picture, link, icon or part" aria-haspopup="menu"></button><span class="sp"></span><button class="pri" id="send" aria-label="Send"></button></div></div></form>
+  </section>
+  <aside id="right" aria-label="Edit"></aside>
+  <section id="plan" aria-label="Plan" hidden></section>
+  <section id="ds" aria-label="Design system" hidden></section>
+</main>
+<dialog id="shr"></dialog><dialog id="onl"></dialog><dialog id="cmt"></dialog><dialog id="neu" aria-label="New app"></dialog><dialog id="ico" aria-label="Icons"></dialog><dialog id="pcs" aria-label="Pictures"></dialog><dialog id="sml"></dialog><dialog id="cmdk" aria-label="Search tools"></dialog>
+<section id="home" aria-label="Projects" hidden></section>
+<script src="icons.js"></script><script src="kit/core.js"></script><script src="kit/css.js"></script><script src="kit/basics.js"></script><script src="kit/content.js"></script><script src="kit/more.js"></script><script src="kit/draw.js"></script><script src="kit/extra.js"></script><script src="kit/extra-css.js"></script><script src="kit/system.js"></script><script src="kit/own.js"></script><script src="kit/worlds.js"></script><script src="kit/styles.js"></script><script src="design.js"></script><script src="sample.js"></script><script src="feedback.js"></script><script src="tools.js"></script><script src="pen.js"></script><script src="panel.js"></script><script src="out.js"></script><script src="edit.js"></script><script src="board.js"></script><script src="hands.js"></script><script src="local.js"></script><script src="notes.js"></script><script src="system.js"></script><script src="mic.js"></script><script src="start.js"></script><script src="look.js"></script>
+<script src="zip.js"></script><script src="sources.js"></script><script src="hunt.js"></script><script src="quick.js"></script><script src="box.js"></script><script src="files.js"></script><script src="sessions.js"></script><script src="plan.js"></script><script src="agent.js"></script><script src="studio.js"></script>
+</body></html>

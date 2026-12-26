@@ -1,0 +1,170 @@
+# Navigation
+nav-bar(title,text,back,items[icon,to]) v:plain|large|center|search|profile|overlay top of almost every screen. back:true when opened from another screen
+tab-bar(items[icon,title,on,to]) v:plain|pill|floating|center bottom of main screens, 3 to 5 tabs
+tabs(items[title,on]) v:line|segment|pills switch between 2 to 5 views of one screen
+breadcrumbs(items[title,to]) path inside deep content
+page-dots(value,total) which page of a set this is
+steps-bar(title,value(current step),max(number of steps),items[title]) v:bar|numbers where you are in a flow with steps
+side-menu(user{title,text},items[icon,title,to]) slides in with all sections
+fab(icon,title,to) the one thing people add or start here
+fab-menu(items[icon,title,to]) several things to add
+toolbar(items[icon,title,to]) tools for the content on screen
+letter-list(items[title,text,img,to]) long list of names
+
+# Actions
+button(title,icon,to,state(disabled or loading)) v:primary|soft|outline|text|danger|dark one action
+button-row(button{title,to},button2{title,to}) v:side|stacked two choices next to each other or stacked
+button-bar(button{title,to},button2{title,to},title,value(price),state(disabled or loading)) v:single|price|stacked|icon main action stays at the bottom
+quick-actions(title,items[icon,title,to]) v:circles|tiles|pills 3 to 8 shortcuts
+split-button(title,to) main action with more choices
+link(text,title(the link),to) a sentence with a link: Already have an account? Log in
+social-login(items[icon,title,to]) v:rows|icons other accounts to sign in with
+slide-confirm(title,icon,to) an action that must not happen by accident
+share-row(title,items[icon,title,to]) places to share to
+swipe-row(icon,title,text,items[icon,title]) a row pulled aside to show its actions
+menu(items[icon,title,to]) short list of actions next to a button
+action-sheet(title,items[icon,title,to]) choices that slide up from the bottom
+
+# Inputs
+field(title(label),hint(placeholder),value,kind,icon,text(help),error) one input. kind: text, email, password, phone, area, select, date
+form(title,items[title(label),hint,value,kind,error]) v:plain|card several inputs together
+search-bar(hint,value,items[icon](filter, mic),to) v:plain|filter search what is on this screen
+code-input(title,value(digits typed),max(length)) type a code that was sent
+choice-list(title,items[icon,title,text,value,on]) v:radio|check|cards|tiles pick one or several
+switch-list(title,items[icon,title,text,on]) v:plain|card settings that are on or off
+stepper(title,text,value) choose an amount
+slider(title,value,max,items[title](ends)) pick a value on a scale
+range(title,from,dest,max) between two values
+chips(title,items[icon,title,on]) v:row|wrap|tint filters or topics in one row
+tag-input(title,items[title]) words that were added
+calendar(title(month and year),value(day),items[value](days with events)) v:plain|card pick a day of a month
+date-strip(items[title(weekday),value(day number),on]) pick one of the next days
+time-slots(title,items[title(time),on]) pick a time
+wheel-picker(title,value) roll to a time, date or size
+color-picker(title,items[title,value(hex),on]) pick a colour
+star-input(title,text,value) give a rating
+upload(icon,title,text) add a file or photo
+photo-picker(title,text,items[img]) add several photos
+keypad() v:plain|round type an amount or a code
+keyboard() shows that the person is typing
+amount(title,value,text) a big amount being typed
+card-form(title(name on card)) number, date and security code of a card
+signature(title,text) sign with a finger
+seat-map(title,value(chosen seats),text) v:cinema|plane choose seats
+voice-record(title,value(time)) a recording that is running
+size-picker(title,action{title,to},items[title,on]) pick a size
+mood-picker(title,items[icon,title,on]) how do you feel, in five faces
+promo-code(hint,value,button{title}) type a discount code
+
+# Content
+heading(title,text) v:large|medium|center title of a page or a part
+text(title,text) v:plain|small a paragraph
+hero(img,title,text,badge,button{title,to}) v:cover|card|split|color big picture with a title on it, first thing on a page
+image(img,text(caption)) v:wide|square|tall|full one picture
+carousel(title,action{title,to},items[img,title,text,value,badge,to]) v:cards|posters|banners|plain|small cards to swipe sideways
+gallery(title,action{title,to},items[img]) v:grid|mosaic|strip several pictures together
+card(img,icon,title,text,value,badge,button{title,to},to) v:top|side|cover|plain|brand one important thing with details
+grid(title,action{title,to},items[img,title,text,value,badge,to]) v:cards|plain|three products, places, recipes in two columns
+list(title,action{title,to},items[icon or img,title,text,value,badge,to]) v:plain|card|separate|large rows of things: people, payments, tasks, settings
+category-grid(title,action{title,to},items[icon or img,title,to]) v:icons|circles|tiles topics to browse
+stats(title,items[value,title]) v:cards|plain|tint|two 2 to 4 key numbers next to each other
+stat-card(title,value,text,badge(change),items(chart numbers)) v:plain|brand|tint one number that matters most
+stories(items[title,img,on]) round pictures of people or topics
+avatars(title,text,items[title,img]) who takes part
+profile-header(title,text,img,badge,items[value,title],button{title,to},button2{title,to}) v:center|side|cover a person or place at the top of its page
+badges(title,items[icon,title]) short facts as small labels
+accordion(title,items[title,text,on]) v:plain|card FAQ, long details
+table(title,head(column names with |),items[title,value(cells with |)]) rows with 2 to 4 columns of numbers
+timeline(title,items[icon,title,text,value(time),on]) what happened, newest first
+tracker(title,items[title,text,value(time),on(done)]) steps of an order or a journey, the current one marked
+quote(text,title(who)) v:plain|card words of a person
+review(title,action{title,to},items[title(name),value(stars),text,badge(date)]) v:plain|cards what people said
+rating-summary(value(average),text(number of ratings),items[title(stars),value(percent)]) average rating with its spread
+article(badge(topic),title,text,img,user{title,text(date)},lines[title(paragraph)]) v:full|row news or a story with a picture
+checklist(title,action{title,to},items[title,text,value,on]) v:plain|card tasks to tick off
+details(title,items[icon,title,value]) v:rows|card|grid|icons facts as name and value
+files(title,items[title,text,to]) documents with type and size
+folders(title,items[title,text(count),to]) groups of files or notes
+banner(title,text,button{title,to},img,badge) v:tint|brand|dark an offer or news with a picture
+weather(title(place),value(temperature),text,items[title(day),icon,value]) weather now and next
+
+# Shopping and money
+price-summary(title,lines[title,value],value(total)) v:plain|card costs and the total
+cart-list(items[img,title,text,value(price),qty]) v:plain|cards things in the cart with amounts
+product(img,title,text,value(price),badge,rating,items[img]) v:full|card top of a product page
+plans(title,items[title,text,value(price),badge,on]) subscription choices
+feature-list(title,items[icon,title,text]) v:checks|icons benefits with check marks
+compare(title,head(names with |),items[title,value(yes|no or text|text)]) two plans side by side
+balance(title,value,text,badge,items[icon,title,to]) v:plain|brand money in an account, with actions
+bank-card(title(bank),value(last 4),user{title},text(expiry)) v:brand|dark|light a payment card
+coupon(value(20% off),title,text,button{title}) a discount to use
+ticket(badge,title,text,from{title(code),text(city)},dest{title,text},items[title,value],code) v:event|travel entry ticket or boarding pass to show at the door. Not for orders or deliveries
+code(title,text,value) v:qr|bar something to scan
+
+# People and messages
+post(user{title,text(time)},text,img,items[icon,value](likes, comments)) v:plain|card something a person shared
+comments(title,items[title(name),text,value(time)]) replies below a post
+chat(items[text,on(sent by me),value(time)]) a conversation
+chat-input(hint) write a message, at the bottom
+contact(title,text,img,badge) v:row|card a person with call and message buttons
+call(title,text(time),img) v:audio|video a phone or video call
+notifications(title,items[icon,title,text,value(time),on(unread),to]) news for the person
+event(value(day),badge(month),title,text,button{title,to},to) something with a date
+leaderboard(title,items[title,text,value,on(me)]) v:podium|list who is first
+
+# Media and places
+video(img,title,text,value(length),to) v:wide|full a video to play
+player(img,title,text(artist),value(time now),max(length)) music, podcast or meditation that plays now
+mini-player(img,title,text,to) what plays now, small at the bottom
+track-list(title,action{title,to},items[img,title,text,value(length),on(playing)]) things to play in order
+voice-message(title,value(length)) a short recording to play
+map(title,items[title(name or price),icon,on]) v:card|full|route places or a route on a map
+route(from{title,text},dest{title,text},value(duration)) v:plain|card start and end of a trip
+agenda(title,items[value(time),title,text]) events of a day with times
+
+# Charts
+bar-chart(title,value,text,badge,items[title,value,on(highlight)]) v:card|plain amounts per day, week or month
+line-chart(title,value,text,badge,items[title,value]) v:card|plain how a number changed over time
+donut(title,value(total),text,items[title,value]) v:card|plain parts of a whole, up to 5
+progress-ring(title,value,max,text) v:center|card|brand how much of one goal is done
+rings(title,items[title,value(done / goal)]) up to 3 goals at once
+gauge(title,value,max,text) a score on a scale
+progress(title,action{title,to},items[icon,title,text,value(done / goal or percent)]) v:plain|card budgets, goals or skills with how far they are
+heatmap(title,text,items[title(row name),value(numbers with |)]) when something is busy
+spark-list(title,items[title,text,value,badge(change),lines[value]]) stocks, health values, sensors
+split-bar(title,value,items[title,value]) v:card|plain parts of a whole in one bar
+
+# Health and learning
+streak(title,value(number of days),text,items[title(weekday),on]) v:card|brand days in a row
+habit-grid(title,text,value(percent)) every day of the last weeks as a square
+achievements(title,action{title,to},items[icon,title,on(earned)]) rewards, some still locked
+flash-card(title,text,badge) a word or question to turn over
+quiz(title,items[title,on]) a question with answers
+steps(title,items[title,text,img]) a recipe or how-to
+exercise-list(title,action{title,to},items[img or icon,title,text,value(time),on(done)]) parts of a workout or course
+countdown(title,items[value,title]) time left
+timer(title,value(time left),max,text) a running timer
+
+# Feedback
+onboarding(img or icon,title,text,value(page),max(pages)) v:picture|icon|full first pages that explain the app
+logo(icon,title,text) name and sign of the app, for welcome and log in
+empty(icon,title,text,button{title,to}) nothing here yet, and what to do
+success(icon,title,text,value) v:plain|brand something worked
+permission(icon,title,text) why the app asks for location, camera or notifications
+alert(title,text,icon,action{title,to}) v:info|success|warning|error something to know, inside the page
+toast(icon,title,action{title}) says that something was done
+dialog(icon,title,text,button{title,to},button2{title,to}) a question that must be answered
+sheet(title,items[components],button{title,to}) extra content over the screen
+tooltip(title,text) points at something new
+loading(title,text,value(percent)) v:spinner|bar waiting for something
+skeleton() v:list|cards the page before its content arrives
+upload-list(title,items[title,text,value(percent)]) files that are being sent
+offline(title,text) no connection
+status(title,text,value) what happens right now, in one line
+info-tiles(items[icon,title,value]) 2 or 4 small facts with an icon
+
+# Layout
+box(items[components]) v:plain|row|card|tint put components side by side or on one card
+divider(title) a line between parts, can hold a word like or
+spacer(value(pixels)) empty space
+@@{"rare":{"coach-mark":["coach-mark(title,text,value(step),max(steps),button{title}) v:top|bottom explains one place on the screen, step by step","coach mark guided tip over the screen tour tutorial guide onboarding first hint walkthrough learn"],"popover":["popover(title,text,items[icon,title,to]) v:plain|dark a small window next to what was tapped","popover info details explain options hover"],"dropdown":["dropdown(title,value,items[title,on]) a chosen value with its list open","dropdown open menu select combobox options sort choose filter language unit"],"suggest":["suggest(value,title,items[icon,title,text,to]) what fits the letters typed so far","suggest search suggestions autocomplete combobox recent results address find"],"pagination":["pagination(value(page),max(pages)) moves between pages of a long list","pagination page numbers pages results archive"],"tree":["tree(title,items[icon,title,value(level 1 to 3),text,on(open),to]) things that lie inside each other","tree folders inside hierarchy folder nested file category outline department"],"contents":["contents(title,items[title,value(page or minutes),on]) chapters of a long text","contents table chapter section book guide article course terms"],"profile-picker":["profile-picker(title,items[title,img,icon],action{title,to}) several people share one app","profile picker who using family household kids watching account switch user"],"reactions":["reactions(items[icon,value(number),on]) v:row|bubble quick answers to a post or message","reactions like emoji react love vote post message"],"swipe-card":["swipe-card(img,title,text,badge,items[icon,title]) one after the other: yes or no","swipe card cards dating match discover adopt pet stack tinder choose recipe"],"invite":["invite(icon,title,text,value(code),button{title,to}) v:plain|brand share a code and both get something","invite friends refer referral friend share reward code"],"dial":["dial(title,value,max,text,items[title,on]) turn to set a value","dial thermostat temperature heating oven volume light speed knob"],"remote":["remote(title,text,items[icon,title]) arrows and keys for another device","remote control device projector robot drone"],"mixer":["mixer(title,items[title,value(percent)]) several levels next to each other","mixer equalizer equaliser sound audio bass volume music level light studio"],"prompt-box":["prompt-box(title,hint,value,items[icon,title,to](ideas)) v:plain|card where a person writes to an assistant","prompt box ask assistant chatbot copilot write generate question"],"phone-input":["phone-input(title,value,hint,badge(country code),text(help)) country and number","phone input number sign verify login country mobile"],"password-check":["password-check(title,value(strength percent),text,items[title,on]) what a new password still needs","password check rules strong security sign register account"],"consent":["consent(text,items[title,text,on]) boxes to tick before going on","consent agreement terms privacy agree accept legal permission policy newsletter"],"counters":["counters(title,items[title,text,value]) v:plain|card several amounts in one place","counters how many each guests people rooms tickets adults children passengers quantity bags"],"converter":["converter(from{title,value,text},dest{title,value,text},text(rate)) one amount in two units","converter currency exchange convert money unit translate rate"],"week-grid":["week-grid(title,items[title,value(day 1 to 5),text(start-end hours like 9-11),on]) what happens when in a week","week grid weekly timetable schedule class lesson shift school calendar roster"],"sketch-pad":["sketch-pad(title,items[value(hex),on]) draw or write by hand","sketch pad drawing area draw paint handwriting note canvas annotate kids"],"editor":["editor(title,text(date),lines[title],items[icon]) a page with a title and text","editor note being written write text document journal diary blog"],"story-view":["story-view(img,user{title,text(time)},title,text,value(which),max(how many),hint) one picture over the whole screen that moves on by itself","story view stories instagram reel post status highlight"],"continue-row":["continue-row(title,action{title,to},items[img,title,text,value(percent),to]) things that were started","continue row where you stopped watching reading course series resume film book podcast"],"before-after":["before-after(title,img,items[img,title]) two states of the same thing","before after and compare renovation cleaning skin hair photo edit repair result"],"kanban":["kanban(title,items[title,text,badge(column),value]) tasks sorted by how far they are","kanban board with columns task project sprint todo doing done workflow deals leads"],"reorder-list":["reorder-list(title,text,items[icon,title,text]) order that people drag","reorder list sort hand drag priority edit order playlist stops"],"poll":["poll(title,text(votes and time),items[title,value(percent),on(my vote)]) a question people vote on","poll vote survey question opinion group decide"],"document":["document(title,text,lines[title],value(page),max(pages)) a page of a file on the screen","document page pdf contract file invoice paper read viewer letter"],"people-row":["people-row(title,action{title,to},items[title,text,img,on(followed)]) cards of people with one button","people row follow suggested friends discover network creators"],"lyrics":["lyrics(title,items[title,on]) lines that are read or sung now","lyrics text that follows along karaoke song transcript subtitles read aloud"],"ingredients":["ingredients(title,value(portions),items[title,value(amount),on(have it)]) what goes in, for how many","ingredients ingredient recipe cook bake portion serving shopping kitchen"],"match":["match(badge(live or time),title(league),from{title,value,icon},dest{title,value,icon},text) v:plain|card two sides and the score","match score football soccer sport game live team league tennis"],"ai-answer":["ai-answer(text,lines[title](points),items[title](sources)) v:plain|card text from an assistant with its sources","answer assistant chatbot summary explain sources generated"],"receipt":["receipt(title,text(date and place),lines[title,value],value(total),badge) what was paid, like on paper","receipt invoice bill paid order tip restaurant expense"],"driver-card":["driver-card(title(name),text(car),value(plate),badge(rating or minutes),img) who comes, with which car","driver card the way ride taxi courier delivery rickshaw tuk car plate pickup"],"flash-sale":["flash-sale(img,title,text,value(price),badge(discount),items[value,title](time left),button{title,to}) low price for a short time","flash sale offer that ends soon deal discount limited today"],"requests":["requests(title,items[title,text,img,value(time)]) people who ask for something","requests answer friend request accept decline join invitation booking approval"],"typing":["typing(title,img) shows that an answer is coming","typing someone chat writing message wait"],"live-activity":["live-activity(icon,title,text,value(time left),max,items[title,on](steps)) v:plain|dark what runs now, without opening the app","live activity the lock screen island widget track delivery order ride notification"],"camera":["camera(img,items[title,on](modes)) take a picture or a video","camera photo scan picture video selfie shoot"],"scanner":["scanner(title,text,icon,button{title,to}) v:code|card|paper point at a code, a card or a paper","scanner scan barcode document card receipt passport ticket check"],"photo-edit":["photo-edit(img,value,items[icon,title,on]) change light, crop and filters","photo edit picture editor filter crop brightness adjust"],"playback":["playback(items[icon,title,on]) settings of what is playing","playback speed and sleep timer podcast audiobook chapter listen"],"radar":["radar(title,text,items[title,value(percent)]) several qualities of one thing","radar chart skill strength profile compare rating balance personality"],"candles":["candles(title,value,badge(change),items[title(range),on]) how a price moved, bar by bar","candles price chart stock trading candlestick crypto market coin exchange"],"stacked-bars":["stacked-bars(title,value,text,lines[title](names of the parts),items[title,value(numbers with |)]) parts of a total over time","stacked bars bar chart category spending share week month sources"],"sleep-stages":["sleep-stages(title,value,text,items[title,value]) how a night went","sleep stages night rest deep rem health wake"],"lesson-path":["lesson-path(title,text,items[icon,title,on(done),value]) lessons one after the other on a way","lesson path learning course unit duolingo learn level map quest language"],"word-bank":["word-bank(title,text(sentence to translate),items[title,on(used)]) put words in the right order","word bank build sentence translate language words exercise lesson puzzle"],"level":["level(icon,title,value(points),max,text) v:card|brand how far to the next level","level and points reward loyalty game member status tier gold"],"spin-wheel":["spin-wheel(title,text,items[title],button{title}) turn it and win something","spin wheel lucky win prize game reward draw"],"glasses":["glasses(icon,title,text,value(done),max(goal)) one tap for each: water, breaks, steps","glasses count goal water drink cups habit medicine breaks"],"splash":["splash(icon,title,text) v:brand|plain the first second: name and sign on the main colour","splash start page launch open loading logo"],"unlock":["unlock(icon,title,text,button{title,to}) v:face|finger check who it is","unlock with face finger fingerprint touch biometric passkey secure login lock"],"celebrate":["celebrate(icon,title,text,value,button{title,to}) a goal was reached","celebrate celebration congratulations goal reached win complete done milestone confetti"],"refresh":["refresh(title) the list is being loaded again","refresh pull down for news reload update sync"],"ai-steps":["ai-steps(title,items[title,text,on(done)]) steps of a longer task of an assistant","steps what the assistant doing agent thinking progress task working generate"],"legal":["legal(text,items[title,to]) links at the end of a page","legal small print terms privacy imprint about version footer settings"]},"names":{"header":"nav-bar","title-bar":"nav-bar","footer":"button-bar","action-bar":"button-bar","bottom-button":"button-bar","buttonbar":"button-bar","tabbar":"tab-bar","app-bar":"nav-bar","top-bar":"nav-bar","navbar":"nav-bar","navigation":"nav-bar","bottom-nav":"tab-bar","bottom-bar":"tab-bar","navigation-bar":"tab-bar","input":"field","textfield":"field","text-field":"field","textarea":"field","password":"field","select":"field","combobox":"suggest","autocomplete":"suggest","coachmark":"coach-mark","tour":"coach-mark","tinder":"swipe-card","currency":"converter","timetable":"week-grid","canvas":"sketch-pad","invoice":"receipt","bill":"receipt","qr-scanner":"scanner","biometric":"unlock","confetti":"celebrate","thermostat":"dial","equalizer":"mixer","candlestick":"candles","inputs":"form","radio":"choice-list","radio-group":"choice-list","checkbox":"choice-list","checkboxes":"choice-list","options":"choice-list","toggle":"switch-list","toggles":"switch-list","switch":"switch-list","settings":"list","otp":"code-input","pin":"code-input","search":"search-bar","filters":"chips","filter":"chips","categories":"category-grid","segmented":"tabs","segments":"tabs","title":"heading","paragraph":"text","description":"text","picture":"image","photo":"image","photos":"gallery","cards":"grid","products":"grid","product-grid":"grid","card-list":"list","items":"list","rows":"list","menu":"menu","metrics":"stats","kpi":"stats","stat":"stat-card","profile":"profile-header","user":"profile-header","faq":"accordion","qr":"code","barcode":"code","qr-code":"code","tracker":"tracker","tracking":"tracker","price-breakdown":"price-summary","summary":"price-summary","order-summary":"price-summary","pricing":"plans","paywall":"plans","messages":"chat","bubbles":"chat","conversation":"chat","message-input":"chat-input","composer":"chat-input","chart":"bar-chart","graph":"line-chart","pie-chart":"donut","pie":"donut","area-chart":"line-chart","progress-bar":"progress","ring":"progress-ring","modal":"dialog","popup":"dialog","bottom-sheet":"sheet","snackbar":"toast","error":"alert","warning":"alert","notice":"alert","info":"alert","empty-state":"empty","loader":"loading","spinner":"loading","container":"box","section":"box","group":"box","row":"box","columns":"box","cta":"button","calls":"call","audio":"player","music-player":"player","podcast":"player","slides":"carousel","slider":"slider","banner":"banner","promo":"banner","itinerary":"agenda","date":"date-strip","date-picker":"calendar","time":"time-slots","time-picker":"time-slots","quantity":"stepper","counter":"stepper","reviews":"review","testimonials":"review","comment":"comments","info_rows":"details","key-value":"details","specs":"details","brand":"logo","balance":"balance","logo":"logo","credit-card":"bank-card","payment-card":"bank-card","boarding-pass":"ticket","poster":"hero","cover":"hero"},"zone":{"nav-bar":"head","tab-bar":"foot","tabs":"body","breadcrumbs":"body","page-dots":"body","steps-bar":"body","side-menu":"over","fab":"body","fab-menu":"body","toolbar":"body","letter-list":"body","button":"body","button-row":"body","button-bar":"foot","quick-actions":"body","split-button":"body","link":"body","social-login":"body","slide-confirm":"body","share-row":"body","swipe-row":"body","menu":"body","action-sheet":"over","field":"body","form":"body","search-bar":"body","code-input":"body","choice-list":"body","switch-list":"body","stepper":"body","slider":"body","range":"body","chips":"body","tag-input":"body","calendar":"body","date-strip":"body","time-slots":"body","wheel-picker":"body","color-picker":"body","star-input":"body","upload":"body","photo-picker":"body","keypad":"body","keyboard":"foot","amount":"body","card-form":"body","signature":"body","seat-map":"body","voice-record":"body","size-picker":"body","mood-picker":"body","promo-code":"body","heading":"body","text":"body","hero":"body","image":"body","carousel":"body","gallery":"body","card":"body","grid":"body","list":"body","category-grid":"body","stats":"body","stat-card":"body","stories":"body","avatars":"body","profile-header":"body","badges":"body","accordion":"body","table":"body","timeline":"body","tracker":"body","quote":"body","review":"body","rating-summary":"body","article":"body","checklist":"body","details":"body","files":"body","folders":"body","banner":"body","weather":"body","price-summary":"body","cart-list":"body","product":"body","plans":"body","feature-list":"body","compare":"body","balance":"body","bank-card":"body","coupon":"body","ticket":"body","code":"body","post":"body","comments":"body","chat":"body","chat-input":"foot","contact":"body","call":"body","notifications":"body","event":"body","leaderboard":"body","video":"body","player":"body","mini-player":"foot","track-list":"body","voice-message":"body","map":"body","route":"body","agenda":"body","bar-chart":"body","line-chart":"body","donut":"body","progress-ring":"body","rings":"body","gauge":"body","progress":"body","heatmap":"body","spark-list":"body","split-bar":"body","streak":"body","habit-grid":"body","achievements":"body","flash-card":"body","quiz":"body","steps":"body","exercise-list":"body","countdown":"body","timer":"body","onboarding":"body","logo":"body","empty":"body","success":"body","permission":"body","alert":"body","toast":"over","dialog":"over","sheet":"over","tooltip":"body","loading":"body","skeleton":"body","upload-list":"body","offline":"body","status":"body","info-tiles":"body","box":"body","divider":"body","spacer":"body","draw":"body","frame":"body","coach-mark":"over","popover":"body","dropdown":"body","suggest":"body","pagination":"body","tree":"body","contents":"body","profile-picker":"body","reactions":"body","swipe-card":"body","invite":"body","dial":"body","remote":"body","mixer":"body","prompt-box":"body","phone-input":"body","password-check":"body","consent":"body","counters":"body","converter":"body","week-grid":"body","sketch-pad":"body","editor":"body","story-view":"body","continue-row":"body","before-after":"body","kanban":"body","reorder-list":"body","poll":"body","document":"body","people-row":"body","lyrics":"body","ingredients":"body","match":"body","ai-answer":"body","receipt":"body","driver-card":"body","flash-sale":"body","requests":"body","typing":"body","live-activity":"body","camera":"body","scanner":"body","photo-edit":"body","playback":"body","radar":"body","candles":"body","stacked-bars":"body","sleep-stages":"body","lesson-path":"body","word-bank":"body","level":"body","spin-wheel":"body","glasses":"body","splash":"body","unlock":"body","celebrate":"body","refresh":"body","ai-steps":"body","legal":"body"},"patterns":[["Welcome","welcome|splash|start screen","logo or onboarding, button, link",""],["Onboarding","onboard|intro|get started","onboarding, button-bar(button, button2)",""],["Log in","log ?in|sign ?in","logo or heading, form, link, button, divider, social-login","no tab bar"],["Sign up","sign ?up|register|create account|join","nav-bar, heading, form, choice-list(check), button-bar, link",""],["Verify a code","verif|code|otp|confirm (your )?(phone|email)","nav-bar, heading, code-input, link, button-bar, keypad",""],["Success","success|placed|booked|confirmed|confirmation|done|complete|sent|thank","success, details(card) or ticket, tracker, button-bar(button, button2)","no list of other products"],["Receipt","receipt|invoice","nav-bar, success or stat-card, details, price-summary, code, button-bar",""],["Checkout","checkout|payment|pay\\b","nav-bar, list(card), choice-list(cards), promo-code, price-summary, button-bar(price)",""],["Cart","cart|basket|bag\\b","nav-bar, cart-list, promo-code, price-summary, button-bar(price)",""],["Track an order","track|order status|delivery status|on the way","nav-bar, map(route), status, tracker, contact, details",""],["Notifications","notification|alerts?\\b","nav-bar, tabs, notifications",""],["Messages","messages|inbox|chats\\b","nav-bar, search-bar, stories, list (people, text is the last message, value is the time)",""],["Chat","chat|conversation|support","nav-bar, contact, chat, chat-input","nothing else"],["Call","call\\b","call",""],["Settings","setting|preferences","nav-bar, profile-header(side), list(card), switch-list(card), list(card)",""],["Edit profile","edit profile|personal (info|details)","nav-bar, photo-picker, form, button-bar",""],["Profile","profile|account\\b|\\bme\\b","nav-bar, profile-header, stats, list(card), switch-list or achievements",""],["Search","search|explore|discover|browse","nav-bar, search-bar(filter), chips, category-grid, carousel, grid or list(large)",""],["Map","map|nearby|near me","map(full), sheet or list(separate)",""],["Filters","filter|sort","nav-bar, chips(wrap), range, choice-list(check), switch-list, button-bar",""],["Calendar","calendar|schedule|agenda|timetable","nav-bar, date-strip or calendar, agenda, fab",""],["Booking","book|reserve|appointment|pick a (time|date)|choose (a )?(time|date|slot)","nav-bar, contact or card(side), calendar or date-strip, time-slots, choice-list, button-bar(price)",""],["Choose seats","seat","nav-bar, card, seat-map(cinema or plane), price-summary, button-bar",""],["Ticket","ticket|boarding|pass\\b","nav-bar, ticket, details, button-row",""],["Product","product|item detail","nav-bar(overlay), product(full), color-picker, size-picker, accordion, review, button-bar(price)",""],["Recipe","recipe","nav-bar(overlay), hero(cover), badges, checklist (ingredients), steps, button-bar",""],["Workout","workout|exercise|session|training","nav-bar, hero(card) or card(cover), stats, exercise-list, progress-ring, button-bar",""],["Lesson","lesson|quiz|question|practice|flash","nav-bar, steps-bar, quiz or flash-card, progress, button-bar",""],["Course","course|learn","nav-bar, video, stats, exercise-list, review, button-bar",""],["Timer","timer|focus|breath|meditat","nav-bar, timer or player, track-list",""],["Player","player|now playing|listen","nav-bar, player, button-row",""],["Playlist","playlist|album|library","nav-bar, hero(card), track-list, mini-player",""],["Send money","transfer|send money|send\\b","nav-bar, contact, amount, list or choice-list(cards), keypad, button-bar",""],["Wallet","wallet|balance|account|bank|cards?\\b","nav-bar, balance or bank-card, quick-actions, split-bar or line-chart, list (payments)",""],["Budget","budget|spending|expense","nav-bar, donut or bar-chart, progress(card), list",""],["Add something","add|new|create|log\\b","nav-bar, form, choice-list or chips, upload or photo-picker, button-bar",""],["Progress","stat|progress|insight|report|analytic|history|activity","nav-bar, tabs(segment), bar-chart or line-chart, stats, progress or list",""],["Plans","plan|premium|subscri|upgrade|paywall|pricing","nav-bar, hero, feature-list, plans, button-bar",""],["Reviews","review|rate|feedback","nav-bar, star-input, chips(wrap), field(area), photo-picker, button-bar",""],["Event","event","hero(cover), details(icons), avatars, map, text, button-bar",""],["Article","article|story|news","nav-bar, article(full), quote, article(row)",""],["Feed","feed|community|social","nav-bar, stories, post, post",""],["Saved","saved|favou?rite|wish","nav-bar, chips, grid",""],["Details","detail|about|walker|doctor|coach|trainer|listing|property|place|trail|hotel|restaurant","nav-bar(overlay) with hero(cover) or profile-header, badges or stats, text, info-tiles or details, review, map, button-bar(price)",""],["Home","home|today|dashboard|overview|main","nav-bar(profile or large), one lead card (card cover, stat-card brand, balance, progress-ring or hero card), quick-actions or stats, carousel, list, tab-bar",""]]}

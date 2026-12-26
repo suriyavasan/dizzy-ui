@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Dizzy Studio</title>
+<style>
+@font-face{font-family:'Tilt Warp';src:url(tilt-warp-latin.woff2)}
+@font-face{font-family:Rubik;src:url(rubik-latin.woff2);font-weight:300 900}
+:root{--ink:#2b0b05;--ink-2:#6a3226;--field:#f4bc98;--blush:#fdeadf}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--field);color:var(--ink);font:400 17px/1.5 Rubik,-apple-system,sans-serif;display:grid;place-items:center;padding:32px;-webkit-user-select:none;user-select:none;cursor:default;overflow:hidden}
+main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,480px);gap:56px;align-items:center}
+img{width:100%;height:auto;display:block}
+h1{font:400 44px/1.06 'Tilt Warp',sans-serif;text-wrap:balance}
+p{margin-top:16px;color:var(--ink-2);text-wrap:pretty}
+.go{margin-top:28px;display:flex;gap:20px;align-items:center}
+button{font:500 17px/1 Rubik,sans-serif;color:var(--ink);background:none;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+button.main{background:var(--ink);color:#fff;padding:17px 26px;border-radius:14px;text-decoration:none;transition:transform .12s ease-out}
+button.main:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.bar{height:14px;border-radius:7px;background:var(--blush);margin-top:28px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:7px;background:var(--ink);transform:translateX(-100%);transition:transform .4s linear}
+.num{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;margin-top:10px;color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-height:560px){img{max-width:200px}}
+</style></head><body>
+<main hidden><img alt="" src="dizzy-cheer.webp"><div>
+  <h1 id="t"></h1><p id="p" role="status"></p><p id="q" hidden></p>
+  <div id="load" hidden><div class="bar" id="bar" role="progressbar" aria-label="Download" aria-valuemin="0" aria-valuemax="100"><i id="i"></i></div><div class="num"><span id="n"></span><span id="l"></span></div></div>
+  <div class="go"><button class="main" id="b" hidden></button><button id="c" hidden>Show the log</button></div>
+</div></main>
+<script>
+const $=i=>document.getElementById(i),gb=n=>(n/1e9).toFixed(1),say=m=>app.say(m);
+const view=(t,p,{q='',b='',ask='',log=false,load=false}={})=>{document.querySelector('main').hidden=false;$('t').textContent=t;$('p').textContent=p;$('q').textContent=q;$('q').hidden=!q;$('b').textContent=b;$('b').hidden=!b;$('b').onclick=()=>say(ask);$('c').hidden=!log;$('load').hidden=!load};
+$('c').onclick=()=>say('log');
+let from=null,rate=0,late;
+function show(state,words,info){clearTimeout(late);from=null;rate=0;
+  if(state==='wait')late=setTimeout(()=>view('One moment',''),900);
+  if(state==='ask')view(info.began?'Carry on with the download?':'First, Dizzy needs its brain',
+    info.began?`${gb(info.need)} GB are left. It goes on from where it stopped.`:`The model is ${gb(info.need)} GB and comes from ollama.com. You need it once, and you do not need Ollama. After that Dizzy draws on this Mac, also without internet.`,
+    {q:info.memory<15e9?'This Mac has less than 16 GB of memory. Dizzy may be slow here, or may not start.':'',b:info.began?'Carry on':'Download the model',ask:'get'});
+  if(state==='get'){view('Getting Dizzy ready','You can use your Mac meanwhile. If you close this window, the download goes on next time.',{load:true});$('i').style.transform='translateX(-100%)';$('n').textContent='Starting';$('l').textContent=''}
+  if(state==='start')late=setTimeout(()=>view('Opening the studio',''),700);
+  if(state==='wrong')view('That did not work',words,{b:'Try again',ask:'again',log:/engine/i.test(words)});
+}
+function progress(d){
+  if(d.wait){$('l').textContent='Waiting for the internet';from=null;return}
+  if(!d.total)return;const now=performance.now()/1000,k=d.done/d.total;$('i').style.transform=`translateX(${(k-1)*100}%)`;$('bar').setAttribute('aria-valuenow',Math.round(k*100));$('n').textContent=`${gb(d.done)} of ${gb(d.total)} GB`;
+  if(!from||d.done<from.done){from={at:now,done:d.done};return}
+  if(now-from.at<3)return;const r=(d.done-from.done)/(now-from.at);from={at:now,done:d.done};rate=rate?rate*.8+r*.2:r;
+  const m=(d.total-d.done)/rate/60;$('l').textContent=!isFinite(m)?'':m<1?'Less than a minute left':m<90?`About ${Math.round(m)} min left`:`About ${Math.round(m/60)} hours left`;
+}
+app.show(show);app.progress(progress);say('ready');
+</script></body></html>

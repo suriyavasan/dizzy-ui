@@ -1,0 +1,9 @@
+Dizzy Studio 1.0 Alpha for Mac
+
+1. Drag Dizzy Studio onto the Applications folder.
+2. Open it from Applications. The first time, your Mac says it does not know the maker.
+   Click Done, then open System Settings, choose Privacy & Security, scroll down and click Open Anyway.
+   You do this once.
+3. The app then downloads the model from ollama.com (6.6 GB, once). You do not need Ollama.
+
+You need: a Mac with an Apple chip (M1 or newer), macOS 14 or newer, 16 GB of memory, 9 GB of free space.

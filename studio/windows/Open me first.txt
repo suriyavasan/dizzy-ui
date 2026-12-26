@@ -1,0 +1,7 @@
+Dizzy Studio 1.0 Alpha for Windows
+
+1. Open the file you downloaded. Windows says it does not know the maker: click More info, then Run anyway. You do this once.
+2. The app then downloads the model from ollama.com (6.6 GB, once). You do not need Ollama.
+
+You need: Windows 10 (1809) or 11, 64 bit, 16 GB of memory, 9 GB of free space.
+It is much faster with a graphics card that has 8 GB of memory or more. Without one the processor does the work, and a screen takes minutes.
