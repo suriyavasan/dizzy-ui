@@ -3,7 +3,7 @@
 AppId={{7C0B9B0E-53C1-4B0B-9E0C-4D1A6A0D1220}
 AppName=Dizzy Studio
 AppVersion={#Version}
-AppVerName=Dizzy Studio 1.0 Alpha
+AppVerName=Dizzy Studio 1.1 Alpha
 AppPublisher=Dizzy AI
 AppPublisherURL=https://github.com/suriyavasan/dizzy-ui
 DefaultDirName={localappdata}\Programs\Dizzy Studio

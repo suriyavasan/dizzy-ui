@@ -7,19 +7,21 @@ LOOKS = re.compile(r"\b(bigger|larger|smaller|bolder|bold|italic|thin|light(er)?
 VERB = r"^\s*(?:please\s+|now\s+)?(?:change|rename|replace|swap|turn|set|update|make)\s+(?:the\s+)?"
 Q = "\"'“”‘’«»"
 SAYS = ("title", "text", "value", "badge", "label", "hint", "user", "name", "note", "price", "time", "from", "action", "button", "button2", "items", "old", "unit")
+AND = re.compile(r"(?:,|\b(?:and|but|then))\s+(?:also\s+|then\s+)?(?:say|make|add|put|move|remove|take|show|use|give|set|turn|write|mark|let|keep|delete|tell|explain)\s")
 flat = lambda t: re.sub(r"\s+", " ", HT.unescape(str(t))).strip()
 
 
 def pairs(ask, words):
     """"Change Pizza dinner to Sushi night" -> [("Pizza dinner", "Sushi night")] when the first really stands there and the second is words, not a wish. Else None."""
     W = sorted({flat(w) for w in words if flat(w)}, key=len, reverse=True); out = []
-    for one in re.split(r"(?<=[\w”\"'’])[.;]\s+(?=[A-Z])|\n+", ask.strip().rstrip(".")):
+    for one in re.split(r"(?<=[\w”\"'’])[.;]\s+(?=[A-Z])|\n+|,?\s+and\s+(?=(?:change|rename|replace|swap)\s)", ask.strip().rstrip(".")):
         m = re.match(VERB, one, re.I)
         if not m: return None
         hit = None
         for k in re.finditer(r"\s+(?:to|with|into|by)\s+", one):
             a = one[m.end():k.start()].strip(); b = one[k.end():].strip(); quoted = len(b) > 2 and b[0] in Q and b[-1] in Q; b = b.strip(Q).strip(); a1 = a.strip(Q).strip()
             if not b or len(b) > 90 or not quoted and (LOOKS.search(b) or not re.match(r"[A-Z0-9$€£₹¥+\-]", b)): continue
+            if not quoted and AND.search(b): return None   # "to 138 and say it is a calm day" asks for more than a swap
             # the old words: all of what was said, or its end ("the title Pizza dinner")
             w = next((w for w in W if w.lower() == a1.lower()), None) or next((w for w in W if len(w) > 2 and re.search(rf"(?:^|[\s{Q}]){re.escape(w)}$", a1, re.I) and re.fullmatch(rf"(?:[a-z]+\s+){{0,4}}[{Q}]?", a1[:len(a1) - len(w)])), None) \
                 or next((a1 for w in W if len(a1) > 2 and re.search(rf"(?<!\w){re.escape(a1)}(?!\w)", w)), None)

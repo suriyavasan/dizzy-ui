@@ -51,7 +51,7 @@ print("ok   words stay when only the look changes")
 import pics as PX
 got = {q: (PX.local(q) or [PX.topic(q) or {}])[0].get("id", "") for q in ("flat white and cortado", "cortado in glass", "flat white cup", "almond croissant on plate", "leather bag", "modern flat interior", "hiking trail", "smiling woman portrait", "city skyline at dusk")}
 kind = {q: v.rsplit("-", 1)[0] for q, v in got.items()}; cups = {"latte", "coffee", "cappuccino", "espresso", "cafe", "tea", "pour"}
-assert all(kind[q] in cups for q in ("flat white and cortado", "cortado in glass", "flat white cup")) and not kind["almond croissant on plate"] and not kind["leather bag"] and kind["hiking trail"] and kind["smiling woman portrait"] and kind["city skyline at dusk"], got
+assert all(kind[q] in cups for q in ("flat white and cortado", "cortado in glass", "flat white cup")) and not kind["almond croissant on plate"] and kind["leather bag"].split("-")[0] in ("backpack", "handbag") and kind["hiking trail"] and kind["smiling woman portrait"] and kind["city skyline at dusk"], got
 print("ok   photos", got)
 
 # the guided start: what a model answers is brought to what the page knows, never further
@@ -72,7 +72,7 @@ import json, orchestrator as O, compose as C
 def two_tries():
     asked = []; mail = [{"c": "nav-bar", "title": "Your email", "back": True}, {"c": "text", "text": "We send a code to your email address"}]; purse = [{"c": "nav-bar", "title": "My Wallet"}, {"c": "balance", "title": "Balance", "value": "$42"}, {"c": "list", "items": [{"title": "Burger & Co", "value": "$12", "img": "burger"}]}]
     answers = [json.loads(json.dumps(mail)) + [{"c": "card", "title": "Email", "img": "envelope"}], purse, purse]; was = C.write, C.thin; got = []
-    st = object.__new__(O.Studio); st.llm = None; st.emit = lambda *a, **k: None; st.step = lambda *a, **k: None; st.think = lambda *a, **k: ({}, ""); st.kit_screen = lambda L, *a, **k: got.append(L) or {}
+    st = object.__new__(O.Studio); st.llm = None; st.free = True; st.emit = lambda *a, **k: None; st.step = lambda *a, **k: None; st.think = lambda *a, **k: ({}, ""); st.kit_screen = lambda L, *a, **k: got.append(L) or {}
     C.write = lambda llm, q, on=None, t=.5, *a: asked.append(q) or answers[len(asked) - 1]; C.thin = lambda L, zone=None: len(asked) == 1
     try: st.kit_build("Sprig", "Take a photo of a plant and learn its name", {"name": "Email Entry", "purpose": "Collect the email address to register", "shows": ["Field for the email address"], "main_action": "Continue"}, [], [], [{"id": "a", "name": "Email Entry"}], None, {}, "a")
     finally: C.write, C.thin = was

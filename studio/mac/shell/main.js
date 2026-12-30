@@ -23,18 +23,43 @@ const lines = (p, each) => new Promise(done => {
   const r = readline.createInterface({ input: p.stdout }); let open = 2; const end = () => --open || done()
   r.on('line', l => { try { each(JSON.parse(l)) } catch {} }); r.on('close', end); p.on('close', end)
 })
+// ---------------------------------------------------------------- the terms: shown once, and again only when their version changes
+const setup = path.join(files, 'setup', 'index.html'), paper = path.join(files, 'setup', 'terms.html'), signed = path.join(home, 'terms.json')
+const edition = () => { try { return /name="version" content="([^"]+)"/.exec(fs.readFileSync(paper, 'utf8'))[1] } catch { return '1' } }
+const agreed = () => { try { return JSON.parse(fs.readFileSync(signed, 'utf8')).version } catch { return '' } }
+function agree() {
+  if (now[0] !== 'hello') return
+  try { fs.writeFileSync(signed, JSON.stringify({ version: edition(), at: new Date().toISOString(), app: app.getVersion() })) } catch { return fail('This could not be saved. Is the disk full?') }
+  look()
+}
+let leaf = null
+function terms() {
+  if (leaf) return leaf.focus()
+  leaf = new BrowserWindow({ width: 720, height: 760, title: 'Terms and Privacy', backgroundColor: '#fff8f3', parent: win || undefined, minimizable: false, fullscreenable: false, autoHideMenuBar: true, webPreferences: { javascript: false } })
+  leaf.on('closed', () => { leaf = null }); leaf.webContents.on('will-navigate', e => e.preventDefault()); leaf.loadFile(paper)
+}
+/** Whether the agent may ask the free services: the same switch as in the studio, under Agent, Memory and settings. */
+async function helper(turn) {
+  if (!engine) return
+  try {
+    const u = `http://127.0.0.1:${port}/api/`; let on = (await (await fetch(u + 'hello')).json()).thinker?.on
+    if (turn) { on = (await (await fetch(u + 'thinker', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on: !on }) })).json()).on; if (here(win?.webContents.getURL() || '')) win.webContents.executeJavaScript('window.dzHelper&&window.dzHelper()').catch(() => {}) }
+    const i = Menu.getApplicationMenu()?.getMenuItemById('helper'); if (i) { i.enabled = true; i.checked = !!on }
+  } catch {}
+}
 async function look() {
+  if (agreed() !== edition()) { info = { old: agreed() }; return show('hello') }
   show('wait'); let d = null; await lines(python('fetch.py', ['check']), x => { d = x })
   if (leaving) return
   if (!d || d.error) return fail(d?.error || 'A part of the app could not be started. Download Dizzy Studio again and replace this copy.')
-  info = d; d.ready ? start() : show('ask')
+  info = d; d.ready ? start() : d.part ? get() : show('ask')   // only the small drawing program is missing: it comes without a question
 }
 async function get() {
   if (fetcher) return
-  show('get'); let wrong = '', ok = false; fetcher = python('fetch.py', ['get'])
+  show(info.part ? 'part' : 'get'); let wrong = '', ok = false; fetcher = python('fetch.py', ['get'])
   await lines(fetcher, d => { if (d.error) wrong = d.error; else if (d.ok) ok = true; else { win?.webContents.send('progress', d); if (d.total) win?.setProgressBar(d.done / d.total) } })
   fetcher = null; if (leaving) return
-  win?.setProgressBar(-1); ok ? start() : fail(wrong || 'The download stopped. Try again and it goes on from this point.', 'get')
+  win?.setProgressBar(-1); ok || info.part && info.other ? start() : fail(wrong || 'The download stopped. Try again and it goes on from this point.', 'get')
 }
 /** The page keeps small settings for its address, so the same port is used whenever it is free. */
 const free = p => new Promise(r => { const s = net.createServer(); s.once('error', () => r(p < first + 20 ? free(p + 1) : p)); s.listen(p, '127.0.0.1', () => s.close(() => r(p))) })
@@ -43,14 +68,13 @@ async function start() {
   show('start'); port = await free(first); const log = fs.openSync(path.join(home, 'engine.log'), 'w'), p = engine = python('server.py', [], log); fs.closeSync(log)
   p.on('exit', () => { if (leaving || engine !== p) return; engine = null; fail('The engine stopped. Your projects are safe.', 'start') })
   for (let i = 0; i < 300 && engine === p; i++) {
-    try { if ((await fetch(`http://127.0.0.1:${port}/api/hello`)).ok) return win?.loadURL(`http://127.0.0.1:${port}/`) } catch {}
+    try { if ((await fetch(`http://127.0.0.1:${port}/api/hello`)).ok) { helper(); return win?.loadURL(`http://127.0.0.1:${port}/`) } } catch {}
     await new Promise(r => setTimeout(r, 200))
   }
   if (engine === p) { engine = null; p.kill(); fail('The engine did not answer.', 'start') }
 }
 
 // ---------------------------------------------------------------- the page before the studio
-const setup = path.join(files, 'setup', 'index.html')
 function show(state, words = '') {
   now = [state, words]; if (!win) return
   if (win.webContents.getURL().startsWith('file:') && !win.webContents.isLoading()) win.webContents.send('show', ...now, info); else win.loadFile(setup)
@@ -61,6 +85,8 @@ ipcMain.on('app', (e, m) => {
   if (m === 'ready') e.sender.send('show', ...now, info)
   if (m === 'get') get()
   if (m === 'again') ({ look, get, start })[again]()
+  if (m === 'agree') agree()
+  if (m === 'quit') app.quit()
   if (m === 'log') shell.showItemInFolder(path.join(home, 'engine.log'))
 })
 
@@ -87,7 +113,8 @@ function menu() {
     { label: 'File', submenu: [{ label: `Show My Projects in ${win32 ? 'File Explorer' : 'Finder'}`, click: go('projects') }, { label: `Show the Model in ${win32 ? 'File Explorer' : 'Finder'}`, click: go('models') }, { type: 'separator' }, { role: win32 ? 'quit' : 'close' }] },
     { role: 'editMenu' },
     { label: 'View', submenu: [{ label: 'Reload', accelerator: 'CmdOrCtrl+R', click: () => { if (here(win?.webContents.getURL() || '')) win.reload() } }, { role: 'togglefullscreen' }] },
-    ...(win32 ? [{ label: 'Help', submenu: [{ role: 'about' }] }] : [{ role: 'windowMenu' }]),
+    ...(win32 ? [] : [{ role: 'windowMenu' }]),
+    { role: 'help', label: 'Help', submenu: [{ id: 'helper', label: 'Online Help', type: 'checkbox', checked: false, enabled: false, click: () => helper(true) }, { label: 'Terms and Privacy', click: terms }, ...(win32 ? [{ type: 'separator' }, { role: 'about' }] : [])] },
   ]))
 }
 if (!app.requestSingleInstanceLock()) app.quit()
@@ -99,6 +126,7 @@ else {
     session.defaultSession.setPermissionRequestHandler((_, what, done) => done(['clipboard-sanitized-write', 'clipboard-read', 'fullscreen'].includes(what)))
     menu(); open()
   })
+  app.on('browser-window-focus', () => helper())
   app.on('window-all-closed', () => app.quit())
   app.on('will-quit', e => {
     leaving = true; fetcher?.kill(); const p = engine; engine = null

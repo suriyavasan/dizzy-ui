@@ -2,12 +2,14 @@
 Results are plain actions on the project (set screen, add screen, set plan), the same ones the interface uses."""
 from html import escape as html_text, unescape as html_un
 import base64, json, os, queue, re, tempfile, threading, time, traceback, uuid
-import pc
-import agents as A, sources as SR, browser as BR, compose as C, dz_html as H, exact as X, hands as HD, links as K, llm as M, local as LO, mind as MI, parts as PT, taste as TA, thinker as TH, walk as W, wishes as WI
+import pc; from drawn import named
+import agents as A, sources as SR, browser as BR, compose as C, dz_html as H, exact as X, hands as HD, links as K, llm as M, local as LO, mind as MI, made as MD, parts as PT, taste as TA, thinker as TH, walk as W, wishes as WI, craft as CR, pages as PG, world as WD, examples as EX, skillset as SK, review as RV, free as F, pics as PI, spot as SP
 HERE = os.path.dirname(os.path.abspath(__file__)); LUC = json.loads(re.search(r"LUCIDE=(\{.*\});", open(os.path.join(HERE, "js", "lucide.js")).read(), re.S).group(1))
-TABI = [("home", "home|today|feed|dashboard|overview"), ("search", "search|explore|discover|find|browse"), ("heart", "saved|favou?rite|wish|like"), ("calendar", "trip|booking|schedule|calendar|plan"), ("chart-bar", "activity|stat|progress|insight|report|history"), ("user", "profile|account|me$|you$"), ("settings", "setting"),
-        ("cart", "cart|basket"), ("bag", "shop|bag|order|store"), ("chat", "chat|message|inbox|support"), ("bell", "alert|notif"), ("wallet", "wallet|money|pay|budget|balance"), ("credit-card", "card"), ("map-pin", "map|near|place|walk|route"), ("book", "read|library|book|learn|recipe"), ("music", "music|song|listen"), ("fitness", "work ?out|train|exercise"), ("plus", "add|new|create|log")]
-tab_icon = lambda n: next((i for i, r in TABI if re.search(r, n, re.I)), "grid")
+TABI = [("home", "home|today|feed|dashboard|overview"), ("search", "search|explore|discover|find|browse"), ("heart", "saved|favou?rite|wish|like"), ("calendar", "trip|booking|schedule|calendar|plan"), ("chart-bar", "activity|stat|progress|insight|report|history"), ("user", "profile|account|me$|you$|coach|trainer|client"), ("settings", "setting"),
+        ("cart", "cart|basket"), ("package", "orders?$"), ("bag", "shop|bag|store"), ("chat", "chat|message|inbox|support"), ("bell", "alert|notif|remind|alarm"), ("wallet", "wallet|money|pay|budget|balance"), ("credit-card", "card"), ("map-pin", "map|near|place|walk|route|spots?$|beach|stops?$"), ("book", "read|library|book|learn|recipe"), ("music", "music|song|listen"), ("fitness", "work ?out|train|exercise"), ("wrench", "repair|fix"), ("plus", "add|new|create|log"),
+        ("users", "mate|friend|famil|team|people|member|group|crew|club"), ("document", "cost|expense|bill|receipt|spend|invoice|notes?$"), ("check-circle", "settle|done|habit|check"), ("leaf", "plant|garden|starter|grow"), ("flame", "bake|cook|streak|kitchen"), ("timer", "timer|session|practi|focus"), ("list", "list|task|step|all |lines$"), ("tag", "deal|offer|price")]
+LUC_OF = lambda k: LUC.get({"package": "bag", "wrench": "settings"}.get(k, k)) or LUC["grid"]
+tab_icon = lambda n: next((i for i, r in TABI if re.search(rf"\b(?:{r})", n, re.I)), "grid")
 
 class Studio:
     def __init__(self):
@@ -15,7 +17,9 @@ class Studio:
         self.llm.tap = self.tap; self.llm.wait = lambda: self.emit("step", label="Waiting for another model job on this Mac to finish", phase=self.at_step); self.quiet = False; self.t_tap = 0; self.k_tap = 0; self.at_step = ""
         self.used = time.time(); threading.Thread(target=self._work, daemon=True).start(); threading.Thread(target=self._rest, daemon=True).start()
     # ---- events
+    made_here = []   # components made during this job: a page that is improved afterwards still needs them
     def emit(self, type, **k):
+        if type == "own": self.made_here = [*self.made_here, k["part"]]
         with self.cv:
             if type in FRAMES:   # a half-written answer replaces the one before it, so they do not pile up in memory
                 i = self.frame.pop(type, None)
@@ -24,7 +28,7 @@ class Studio:
             self.events.append({"n": len(self.events) + 1, "type": type, "job": self.job["id"] if self.job else None, "project": self.job["project"] if self.job else None, **k}); self.cv.notify_all()
     def tap(self, text, done, seconds, role):
         """Everything the model writes, while it writes it. Thoughts are told apart: they have an event of their own."""
-        if self.quiet or not self.job: return
+        if self.quiet or not self.job or threading.current_thread() is self.back: return
         if not done and time.time() - self.t_tap < .6: return
         self.t_tap = time.time(); self.emit("write", k=self.k_tap, text=text[-9000:], done=done, seconds=round(seconds, 1), role=role or "writer", at=self.at_step)
         if done: self.k_tap += 1
@@ -49,8 +53,11 @@ class Studio:
             if j["id"] in self.waiting: self.waiting.remove(j["id"])
             self.job = j
             if j["id"] in self.cancelled: self.emit("done", ok=False, stopped=True); self.job = None; continue
-            self.llm.stop.clear(); self.quiet = False; self.k_tap = 0; t = time.time(); self.emit("start", kind=j["kind"])
-            try: data = dict(j["data"]); self.private = bool(data.pop("private", False)); r = getattr(self, "do_" + j["kind"])(**data) or {}; self.emit("done", ok=True, seconds=round(time.time() - t), **r)
+            self.llm.stop.clear(); self.quiet = False; self.k_tap = 0; self.made_here = []; t = time.time(); self.emit("start", kind=j["kind"])
+            try:
+                data = dict(j["data"]); self.private = bool(data.pop("private", False)); self.world = data.pop("world", None); self.examples = data.pop("examples", None) or []; like = self.world and self.world.get("things")
+                if like and "facts" in data and j["kind"] in ("edit", "part", "read", "picture", "real"): data["facts"] = [*(data["facts"] or []), WD.brief(self.world)]   # a wish gets the same names and prices
+                r = getattr(self, "do_" + j["kind"])(**data) or {}; self.emit("done", ok=True, seconds=round(time.time() - t), **r)
             except M.Stopped: self.emit("done", ok=False, stopped=True)
             except (Say, BR.Offline) as e: self.emit("done", ok=False, error=str(e), **({"wider": True} if isinstance(e, Outside) else {}))
             except Exception as e: traceback.print_exc(); self.emit("done", ok=False, error="Something went wrong in this step. " + str(e)[:160])
@@ -91,7 +98,7 @@ class Studio:
         return on
     def tabbar(self, tabs, me, t, screens):
         ids = {s["name"]: s["id"] for s in screens}
-        it = "".join(f'<div data-to="{ids.get(n, "")}" class="flex-1 min-w-0 flex flex-col items-center gap-1 text-[12px] font-semibold text-[{t["link"] if n == me else t["muted"]}]"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" data-icon="{tab_icon(n)}">{LUC[tab_icon(n)]}</svg><span class="max-w-full px-1 truncate">{html_text(n)}</span></div>' for n in tabs)
+        it = "".join(f'<div data-to="{ids.get(n, "")}" class="flex-1 min-w-0 flex flex-col items-center gap-1 text-[12px] font-semibold text-[{t["link"] if n == me else t["muted"]}]"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" data-icon="{tab_icon(n)}">{LUC_OF(tab_icon(n))}</svg><span class="max-w-full px-1 truncate">{html_text(n)}</span></div>' for n in tabs)
         return f'\n<nav data-part="tab-bar" class="absolute bottom-0 left-0 w-full flex items-start pt-2 h-[78px] bg-[{t["surface"]}] border-t border-[{t["line"]}]">{it}</nav>'
     def finish(self, page, brand, sid, app, screens, nxt, first=False, meta=None, top=False):
         """compile -> link -> measure. `screens`: [{id,name,about}]"""
@@ -162,6 +169,7 @@ class Studio:
         s, e = at; old = body[s:e]; t = self.tokens(brand); own = ask; ask = f"Keep this block exactly as it is, wrap it in one <div>, and add a new block directly {how} it: {ask}" if how else ask; ask += more; new = A.fix_part(self.llm, clean(old), ask, A.system_text(t, brand.get("dark")) + ("\n" + brand["spec"] if brand.get("spec") else "") + LO.system_note(brand), on=on)
         if new and not how and X.line(old) and not X.line(new) and not X.MORE.search(own): new = A.fix_part(self.llm, clean(old), own + ". This is one line of text: give back this one element, with nothing inside it but its words.", A.system_text(t, brand.get("dark")), on=on); new = new if new and X.line(new) else None
         if new and not how: new = X.on_ground(X.keep_words(new, old, own), old, own)
+        if new: new = re.sub(r'(class="[^"]*)(?<![\w-])(?:fixed|sticky)(?![\w-])', r"\1relative", named(new)) if not re.search(r'(?<![\w-])(fixed|sticky)(?![\w-])', old[:old.index(">")]) else named(new)   # icons, photos and maps by name become drawings, and nothing hangs over the edge of the phone
         if not new or len(re.sub(r"<[^>]+>|\s", "", new)) == 0 and len(re.sub(r"<[^>]+>|\s", "", old)) > 0: return None
         new = re.sub(r"\sdata-(i|go|tr|toggle|pick|on|ok|miss|k|m)(=\"[^\"]*\")?", "", new); new = carry(old, new); new = re.sub(r'^\s*<([\w-]+)', rf'<\1 data-i="{i}"', re.sub(r'\sdata-i="[^"]*"', '', new, count=1) if re.match(r'\s*<[^>]*\sdata-i=', new) else new, count=1); page = wrap(body[:s] + new + body[e:], meta, brand); r = self.finish(page, brand, sid, app, screens, nxt, meta=meta); r["html"] = LO.graft(html, r["html"], i, how)
         if not r["html"]: return None
@@ -177,11 +185,61 @@ class Studio:
         au["issues"] = [i for i in au["issues"] if not (i["kind"] == "low_contrast" and any((re.search(r'"(.*?)"?$', i.get("element") or "") or [0, "\0"])[1][:20] in o for o in over))]
         miss = list(dict.fromkeys(html_un(m) for m in re.findall(r'data-miss="([^"]+)"', html)))
         self.checked(sid, au["issues"], kept, None, [{"name": m, "text": m} for m in miss]); return {"kept": kept, "html": html, "meta": {"kit": True, "status": "light" if brand.get("dark") else "dark"}, "issues": au["issues"], "missing": [{"text": m, "name": m} for m in miss]}
-    def part(self, app, about, need, brand, sid=None):
+    def shaped(self, app, about, need, brand):
+        """A living shape that can carry this part, filled for it. It needs no drawing by a model, so it is always clean. -> the part, or None"""
+        try: L = MD.tidy(self.llm.json(MD.SYS, MD.one_ask(app, about, need), None, 700), app)
+        except M.Stopped: raise
+        except Exception: return None
+        if not L: return None
+        o = L[0]; have = {x["c"]: x for x in brand.get("own") or []}; o["title"] = need["name"][:1].upper() + need["name"][1:]; base = o["c"] = "own-" + (re.sub(r"[^a-z0-9]+", "-", need["name"].lower()).strip("-")[:34] or "part"); k = 2
+        o.update(next(({"ground": x["ground"], "ink": x["ink"]} for x in have.values() if x.get("shape") and x.get("ground") and x.get("ink")), {}))   # drawn like the others in this app
+        while o["c"] in have: o["c"] = f"{base}-{k}"; k += 1
+        return None if self.c.try_part(o, brand) else o
+    def crafted(self, app, about, more="", brand=None, own=(), sid=None, kinds=None):
+        """The few components that carry this app, written new by the model on this Mac: the main thing, the rows, the next step (craft.py). -> the parts that came out well"""
+        brand = {**(brand or {}), "kit": True}; own = list(own); need = set(kinds or CR.KINDS) - {o.get("kind") for o in own}; out = []
+        if not need or brand.get("draw") == "free": return out   # pages drawn freely bring their own parts
+        idea = str(brand.get("say") or more or ""); q = CR.want_ask(app, about, more or idea); good = lambda t: (lambda L: L if len(L) == 3 else None)(CR.tidy(A.mend(t)))
+        W, who = self.online("Deciding which components this app needs", q, CR.WANT_SYS, 5000, None, good, 60)
+        if not W: self.step("Deciding which components this app needs", phase="plan"); W = CR.tidy(self.llm.json(CR.WANT_SYS, q, None, 900, temp=.3))
+        if "main" in need and (bad := next((w for w in W if w["kind"] == "main" and not WD.leads(w, self.world)), None)):   # an order summary is no opening for a home page
+            W = [w for w in W if w is not bad]; X = CR.tidy(self.llm.json(CR.WANT_SYS, q + f"\n\nNot “{bad['name']}”. “main” opens the home page: one of the things people come for, with a name and a price from the list above. No order, no cart, no total, no delivery.", None, 900, temp=.4)); W += [w for w in X if w["kind"] == "main" and WD.leads(w, self.world)][:1]
+        try: tok = self.c.tokens(brand)
+        except Exception as e: print("  craft:", str(e)[:200], flush=True); return out
+        for w in W:
+            if w["kind"] not in need: continue
+            for n in range(2):   # the second try gets another structure
+                self.step(f"Making “{w['name']}” for this app" if not n else f"Making “{w['name']}” another way", screen=sid, phase="draw")
+                h = CR.section(self.llm.text(CR.SYS, CR.ask(app, idea, w, tok, n), "design", '<section class="w-full', 1100, .2 + .2 * n, until=lambda t: "</section>" in t[-60:])); o = None
+                if self.llm.stop.is_set(): raise M.Stopped()
+                try: got = self.c.craft(h, w["data"], brand) if h else None; o = got and CR.part(w, got, [x["c"] for x in own + out]); bad = CR.wrong(got, self.c.try_part(o, {**brand, "own": []}) if got else "")
+                except Exception as e: bad = str(e)[:200]
+                if not bad: out.append(o); self.emit("own", part=o, screen=sid, by=who or ""); break
+                print("  craft:", w["kind"], bad, flush=True)
+        return out
+    def do_made(self, app, about, answers=None, direction=None, brand=None, skip=(), n=2, notes=None):
+        """What only this app has, made without asking: its main components written new (craft.py), then one or two drawings from its subject (made.py). Sent on one by one."""
+        said = MD.said(answers, direction); told = about + SR.told(notes, 2500); have = [str(x) for x in skip]; q = lambda k: MD.ask(app, told, said, k, skip); b = {**(brand or {}), "own": []}
+        try: out = self.crafted(app, told, said, brand)
+        except M.Stopped: raise
+        except Exception as e: print("  craft:", repr(e)[:300], flush=True); out = []
+        self.emit("made", parts=out)
+        good = lambda t: MD.tidy(A.mend(t), app, have, n) or None; L, who = self.online("Finding a drawing in your subject", q(n), MD.SYS, 5000, None, good, 60)
+        if not L: self.step("Finding a drawing in your subject", phase="plan"); L = MD.tidy(self.llm.json(MD.SYS, q(n), None, 1100, temp=.4), app, have, n)
+        for o in L:
+            self.step(f"Measuring {o['title']}", phase="check"); w = self.c.try_part(o, b)
+            if w: print("  made:", o["c"], w, flush=True)
+            elif o["c"] not in [x["c"] for x in out]: out.append(o)
+        if not out: raise Say("The agent found no part of its own for this app this time.")
+        self.emit("made", parts=out, ready=True, by=who or "")
+    def part(self, app, about, need, brand, sid=None, asked=True):
         """Make a component that is missing: written, drawn, measured, and once more when something is wrong. -> the part, or None"""
         self.step(f"Making a new component: {need['name']}", screen=sid, phase="draw"); wrong = ""; look = brand.get("say", "")
+        o = self.shaped(app, about, need, brand)
+        if o: self.emit("own", part=o, screen=sid, by=""); return o
         for n in range(2):
             q = PT.ask(app, about, need, look, wrong); read = lambda t: PT.tidy(A.mend(t), need); o, who = self.online("Designing it with the online thinker", q, PT.MAKE_SYS, 6000, None, read, 75) if n == 0 or who else (None, None)
+            if not o and not asked: wrong = wrong or "no shape fits it"; break   # freehand drawing on this Mac takes minutes and rarely works: only when the person asks for the part
             if not o: self.step("Drawing it on this Mac", screen=sid, phase="draw"); o = PT.tidy(self.llm.json(PT.MAKE_SYS, q, None, 2200, temp=.2), need)
             if not o: wrong = "it was not one valid JSON object with html"; continue
             have = {x["c"] for x in brand.get("own") or []}; base = o["c"]; k = 2
@@ -197,31 +255,108 @@ class Studio:
         try: return PT.need(self.llm, app, about, page, want)
         except M.Stopped: raise
         except Exception: return None
-    def kit_build(self, app, about, s, facts, tabs, screens, nxt, brand, sid, first=False, near="", extra="", temp=.5, like=None, saw="", ctx=None):
-        extra += self.think(app, about, sid, s["name"], s.get("purpose") or s["name"], ctx, screens, new=True, facts=facts)[1]; own = list(brand.get("own") or []); miss = self.lacking(app, about, s["name"], (s.get("purpose") or "") + " " + "; ".join(map(str, s.get("shows") or [])), s.get("special") or "") if ctx is not None and not like and (s.get("special") or not s.get("deep")) else None
+    def shared(self, app, about, facts=(), pages=(), brand=None):
+        """What all pages of the app share: things, prices, people, one day. Made once and kept in the project."""
+        W = self.world; cur = (((brand or {}).get("ds") or {}).get("voice") or {}).get("cur") or ""
+        if not WD.ready(W):
+            W = WD.make(self.llm, app, about, facts, pages, cur, lambda t: self.step(t, phase="plan"), (lambda q, good: self.online("Collecting real examples for the pages", q, WD.SYS, 5000, None, good, 40)[0]) if (brand or {}).get("draw") == "free" else None)
+            if self.llm.stop.is_set(): raise M.Stopped()
+            self.world = W
+            if WD.ready(W): self.emit("world", world=W)
+        return {**W, "cur": cur or W.get("cur") or "$"} if WD.ready(W) else {**W, "things": W.get("things") or []}
+    world = None; examples = (); back = None   # back: the thread that looks at similar apps while the online services think
+    free = False   # True: the model puts every page together by itself, without the structures of pages.py
+    def page_build(self, app, about, s, facts, tabs, screens, nxt, brand, sid, first=False, near="", extra="", seed=0):
+        """A page on the structure that such pages have (pages.py): the app writes what it knows, the model fills in the rest part by part, and the result is measured before anyone sees it."""
+        W = self.shared(app, about, facts, [{**x, "shows": s["shows"] if x["id"] == sid else []} for x in screens], brand); own = [o for o in brand.get("own") or []]; C.OWN = [o["c"] for o in own]; name = {x["id"]: x["name"] for x in screens}; top = s["name"] in tabs or first
+        k = PG.by_name(s["name"]); k = "home" if first and k in ("", "listing", "search", "details", "profile", "product", "event") else k or PG.kind(self.llm, s, app, about, screens)
+        k = PG.alone(k, screens)
+        if seed and seed % max(1, PG.many(k, W)) == 0: return None   # another version is asked for and all layouts were seen: the model puts one together
+        star = MD.of(s, own) if k not in PG.PLAIN else None; main = star or (next((o for o in own if o.get("wrote") and o.get("kind") == "main"), None) if k == "home" else None)
+        ctx = {"kind": k, "types": PG.kinds(screens), "me": s["name"], "tabs": tabs, "app": app, "nxt": name.get(nxt, ""), "top": top, "facts": list(facts or ()), "rows": C.level(brand)}
+        self.step(f"Choosing components for {s['name']}", screen=sid, phase="draw"); q = C.ask_screen(app, about, s, facts, tabs, screens, top, ctx["nxt"], near, extra + PT.lines([main] if main else []) + (WD.told(W, k) if W["things"] else ""), brand.get("say", ""), False, rules=brand.get("rules", "")).replace("\nWrite the components now, one JSON object per line.", "")
+        seen = ""
+        if k:
+            P, more = PG.layout(k, s, app, brand, W, seed, tabs)
+            if not seed or k == "home" and seed <= len(EX.of(self.examples, k)): P, seen = EX.layout(self.examples, k, app, W, P, seed); lvl = max(C.level(brand), 1); more = [p for p in P if p["lvl"] > max(lvl, 3 if seen else lvl)] + more; P = [p for p in P if p["lvl"] <= max(lvl, 3 if seen and lvl > 1 else lvl)]
+            q += EX.thoughts(self.examples, k)
+            if seen: self.step(f"Arranging {s['name']} the way {seen} does it", screen=sid, phase="draw")
+        know = SK.pick("draw", k, brand, 2, WD.shop(W)); q += SK.lines(know)
+        if know: self.step("Keeping to the skills " + " and ".join(f"“{x['name']}”" for x in know), screen=sid, phase="draw")
+        if not k: P, more = PG.choose(self.llm, q, brand, [o for o in own if o.get("wrote")]), []
+        if main: P = PG.led(P, main)
+        P = PG.looks(P, brand); on = lambda L: self.emit("live", screen=sid, kit=L); self.step(f"Filling {s['name']}, part by part", screen=sid, phase="draw")
+        def done(F):
+            if self.llm.stop.is_set(): raise M.Stopped()
+            L = C.press(C.tidy([json.loads(json.dumps(d)) for _, d in F], s if any(p["c"] == "button-bar" for p, _ in F) or not k else {**s, "main_action": ""}, tabs, top, ctx["nxt"], tab_icon))
+            if not L: raise Say(f"The model did not return a usable screen for {s['name']}. Try again, or describe it in other words.")
+            return L
+        F = PG.fill(self.llm, q, P, W, s, ctx, on, own); act = WD.action(s, k)
+        if k == "home" and W["kind"] != "shop" and s.get("main_action") and act and ctx["nxt"] and not any(p["c"] in ("button-bar", "button") for p, _ in F) and act.lower() not in json.dumps([d for _, d in F], ensure_ascii=False).lower():   # the thing people came to do has its button on the first page
+            at = next((n for n, (p, _) in enumerate(F) if p["c"] not in ("nav-bar", "search-bar", "chips")), 0) + 1; F.insert(at, (PG.part("button | the main thing to do here"), {"c": "button", "title": act, "to": ctx["nxt"]}))
+        L = done(F); self.emit("live", screen=sid, kit=L); self.step(f"Checking {s['name']}", screen=sid, phase="check"); r = self.kit_screen(L, brand, sid, screens, (), facts)
+        for _ in range(2):   # measured: what overlaps or is cut off goes, a page that is half empty gets the next parts of its structure
+            bad = PG.broken(r["issues"], F); full = self.c.filled(r["html"], brand); add = more[:1 if full > .45 else 2] if full < .62 and not bad and C.level(brand) > 1 else []
+            if not bad and not add: break
+            if bad:
+                self.step(f"Putting right {s['name']}: something does not fit", screen=sid, phase="fix"); G = PG.mended(F, bad)
+                if G == F: break
+            else:
+                self.step(f"{s['name']} looks empty, adding to it", screen=sid, phase="fix"); more = more[len(add):]; at = next((n for n, (p, _) in enumerate(F) if p["c"] == "button-bar"), len(F)); G = F[:at] + PG.fill(self.llm, q, PG.looks(add, brand), W, s, ctx, None, own, have=[d for _, d in F]) + F[at:]
+            r2 = self.kit_screen(done(G), brand, sid, screens, (), facts); worse = len([i for i in r2["issues"] if i["severity"] == "major"]) > len([i for i in r["issues"] if i["severity"] == "major"])
+            if worse: break
+            F, r = G, r2
+        return r
+    def kit_build(self, app, about, s, facts, tabs, screens, nxt, brand, sid, first=False, near="", extra="", temp=.5, like=None, saw="", ctx=None, seed=0):
+        extra += self.think(app, about, sid, s["name"], s.get("purpose") or s["name"], ctx, screens, new=True, facts=facts)[1]
+        r = None if like or self.free else self.page_build(app, about, s, facts, tabs, screens, nxt, brand, sid, first, near, extra, seed)
+        if r: return r
+        own = list(brand.get("own") or []); star = None if like else MD.of(s, own); miss = None if star or not s.get("special") and any(o.get("shape") or o.get("wrote") for o in own) else self.lacking(app, about, s["name"], (s.get("purpose") or "") + " " + "; ".join(map(str, s.get("shows") or [])), s.get("special") or "") if ctx is not None and not like and (s.get("special") or not s.get("deep")) else None
         mine = next((o for o in own if miss and PT.near(miss["name"], o)), None)
-        if mine: extra += f'\nThis screen shows the part "{mine["c"]}" as its main content.'
+        if star or mine and mine.get("shape"): star = star or mine; extra += MD.brief(star)
+        elif mine: extra += f'\nThis screen shows the part "{mine["c"]}" as its main content.'
         elif miss:
-            o = self.part(app, about, miss, brand, sid)
-            if o: own.append(o); brand = {**brand, "own": own}; extra += f'\nThis screen shows the part "{o["c"]}" as its main content.'
-        C.OWN = [o["c"] for o in own]; extra += PT.lines(own); top = s["name"] in tabs or first; after = next((x["name"] for x in screens if x["id"] == nxt), ""); self.step(f"Choosing components for {s['name']}", screen=sid, phase="draw")
+            o = self.part(app, about, miss, brand, sid, asked=False)
+            if o: own.append(o); brand = {**brand, "own": own}; star = o if o.get("shape") else None; extra += MD.brief(o) if star else f'\nThis screen shows the part "{o["c"]}" as its main content.'
+        extra += C.much(brand); give = [star] + [o for o in own if o.get("wrote")] if star else [o for o in own if not o.get("shape")] if MD.STANDARD.search(s["name"]) and not like else own   # settings, forms and the like stay ordinary
+        C.OWN = [o["c"] for o in own]; extra += PT.lines(give); top = s["name"] in tabs or first; after = next((x["name"] for x in screens if x["id"] == nxt), ""); self.step(f"Choosing components for {s['name']}", screen=sid, phase="draw")
         q = C.ask_screen(app, about, s, facts, tabs, screens, top, after, near, extra, brand.get("say", ""), bool(like), rules=brand.get("rules", "")); on = lambda L: self.emit("live", screen=sid, kit=L)
         best = None; job = C.job_words(s, app, about, facts, extra)
         for t in (temp, .7, .4):
             L = C.write(self.llm, q, on, t); L = C.tidy_like(HD.buttons(saw, L), s, tab_icon, like == "header") if like else C.tidy(L, s, tabs, top, after, tab_icon)
+            if star: L = MD.lead(L, star, own)
+            elif L and not like and any(o.get("shape") for o in own): L = MD.single(L, own)
+            if L and not like and not star: L = CR.apart(L, own, s)
+            if L and not like: L = CR.wear(L, own, s, top and s["name"] in (tabs or [s["name"]])[:1], C.level(brand))
+            if L and not like and (n := C.lacks(L, brand)):
+                self.step(f"Adding more to {s['name']}, as you set the slider", screen=sid, phase="draw"); L = C.fuller(self.llm, q, L, n)
+                if self.llm.stop.is_set(): raise M.Stopped()
+            if L and not like: L = C.press(C.amount(L, brand))
             for d in L or []:
                 pic = d.get("img"); pic = pic.get("q") if isinstance(pic, dict) else pic
                 if pic and C.name(d) == "card" and any(PT.near(str(pic), o) for o in own): d.pop("img"); d.pop("v", None)
             if not L: continue
             # the attempt that says most about this page wins; one about something else never does while there is a better one
-            fit = 1 if like else C.fits(L, s, job); thin = C.thin(L); mark = fit - .25 * thin; best = max(best or (mark, L, fit), (mark, L, fit), key=lambda x: x[0])
+            fit = 1 if like else C.fits(L, s, job); thin = C.level(brand) > 1 and C.thin(L) or bool(star and MD.bare(L)); mark = fit - .25 * thin; best = max(best or (mark, L, fit), (mark, L, fit), key=lambda x: x[0])
             if like or fit >= .3 and not thin: break
             if t != temp and best[2] >= .3: break   # two attempts are enough when one of them is about this page
         L = best and best[1]; self.emit("live", screen=sid, kit=L) if L and not like else None
         if not L: raise Say(f"The model did not return a usable screen for {s['name']}. Try again, or describe it in other words.")
         self.step(f"Checking {s['name']}", screen=sid, phase="check"); return self.kit_screen(L, brand, sid, screens, (), facts)
+    def spaced(self, ask, nodes, brand, screens):
+        """Only the space between the items of these components: measured and set, without the model. -> (the components, what was done), or None when the request is about something else"""
+        want = WI.space(ask); have = [self.c.gap(n, brand, screens) for n in nodes] if want is not None else []
+        if not have or any(h is None for h in have): return None
+        to = [WI.spaced(want, h) for h in have]
+        if to == have: raise Say(f"The space between these is already {have[0]} pixels." if have[0] else "There is no space left to take away here.")
+        new = [{**n, "_s": {**(n.get("_s") or {}), "": C.looks({"gap": t}, (n.get("_s") or {}).get("", ""))}} for n, t in zip(nodes, to)]
+        return (new, f"The space between the items is now {to[0]} pixels.") if self.c.gap(new[0], brand, screens) == to[0] else None
+    def same_to_the_eye(self, a, b, brand, sid, screens):
+        """Two versions of the same components that look and lead the same."""
+        see = lambda L: re.sub(r'\sdata-(?:p|i)="[^"]*"', "", self.c.draw(L, brand, sid, screens)); return see(a) == see(b)
+    NOTHING = "The model's change made no difference that can be seen, so everything stays as it was. Say it in other words, or set it by hand under Design."
     def kit_edit(self, app, about, tabs, screens, sid, name, html, ask, brand, target, nxt, note, facts, ctx=None):
-        r = self.c.read(html, target); L = r["list"]; scope = [L[r["at"] - 1]] if r["at"] else L; P = X.pairs(ask, X.words(scope))
+        r = self.c.read(html, target, brand); L = r["list"]; scope = [L[r["at"] - 1]] if r["at"] else L; P = X.pairs(ask, X.words(scope))
         if P:
             self.step("Putting in your exact words", screen=sid, phase="fix", target=target); new = [X.in_node(d, P) if any(d is x for x in scope) else d for d in L]
             self.emit("screen", screen=sid, edit=True, note=note, target=target, said=worded(P), **self.kit_screen(new, brand, sid, screens, L, facts, ask)); return
@@ -230,6 +365,10 @@ class Studio:
             ops = [{**o, "n": r["at"] or o["n"]} for o in WI.aim(ask, [], scope)]; new = C.apply(L, ops, r["at"])
             if new == L: raise Say(WI.SMALLEST if Z[0] == "small" else "These buttons already have this size.")
             self.step("Setting the size of the buttons", screen=sid, phase="fix", target=target); self.emit("screen", screen=sid, edit=True, note=note, target=target, look=True, said=did(L, ops, r["at"]), **self.kit_screen(new, brand, sid, screens, L, facts, ask)); return
+        G = self.spaced(ask, scope, brand, screens) if r["at"] else None
+        if G:
+            self.step("Setting the space between the items", screen=sid, phase="fix", target=target); new = [G[0][0] if i == r["at"] - 1 else d for i, d in enumerate(L)]
+            self.emit("screen", screen=sid, edit=True, note=note, target=target, look=True, said=G[1], **self.kit_screen(new, brand, sid, screens, L, facts, ask)); return
         gone = WI.exact(ask, scope) if not r["part"] else []
         if gone:   # rows or buttons that are named: they go exactly, without the model
             ops = [{**o, "n": r["at"] or o["n"]} for o in gone]; new = C.apply(L, ops, r["at"])
@@ -251,7 +390,9 @@ class Studio:
         new = C.apply(L, ops, r["at"])
         if new == L and any(isinstance(o.get("style"), dict) and C.SIZES.get(str(o["style"].get("buttons")).lower()) == "small" for o in ops): raise Say(WI.SMALLEST)
         if new is None or new == L: raise Say("The model left this as it was. Try other words, or select another part.")
-        self.emit("screen", screen=sid, edit=True, note=note, target=target, look=only_looks(ops), said=did(L, ops, r["at"]), **self.kit_screen(new, brand, sid, screens, L, facts, ask))
+        k = self.kit_screen(new, brand, sid, screens, L, facts, ask)
+        if self.same_to_the_eye(new, L, brand, sid, screens): raise Say(self.NOTHING)
+        self.emit("screen", screen=sid, edit=True, note=note, target=target, look=only_looks(ops), said=did(L, ops, r["at"]), **k)
     def do_style(self, words, app="", about="", looks=()):
         """A few words about a look -> four directions to choose from."""
         self.step("Finding looks that fit your words", phase="plan"); D = C.styles(self.llm, words, app, about, list(looks))
@@ -273,7 +414,7 @@ class Studio:
     def do_design(self, name, about, answers, options, fonts, skip=(), notes=None):
         """The design system, decided by the agent: first a direction, then one choice after the other with its reason."""
         about += SR.told(notes, 3500)
-        good = lambda t: TA.tidy_direction(A.mend(t)); d, who = self.online("Looking for an idea in the subject", TA.direction_text(name, about, answers, skip=skip), TA.DESIGN_SYS, 5000, None, good, 60)
+        dealt = F.deal(); chance = F.deal_note(dealt); F.keep_deal({k: v for k, v in dealt.items() if not k.startswith("lead")}); good = lambda t: TA.tidy_direction(A.mend(t)); d, who = self.online("Looking for an idea in the subject", TA.direction_text(name, about, answers, skip=skip) + chance, TA.DESIGN_SYS, 5000, None, good, 60)
         if not d: self.step("Looking for an idea in the subject", phase="plan"); d = TA.tidy_direction(self.llm.json(TA.DESIGN_SYS, TA.direction_text(name, about, answers, 36, skip), None, 420, temp=.3))
         if not d: raise Say("The model did not find a direction this time.")
         self.emit("direction", direction=d, by=who or ""); got = []; rules = []
@@ -281,21 +422,27 @@ class Studio:
             L = TA.tidy_choices(A.mend(t), options, fonts); L = L if last else L[:-1]
             if len(L) > len(got): got[:] = L; self.emit("choices", choices=L)
         def fine(t): v = A.mend(t); L = TA.tidy_choices(v, options, fonts); return (L, TA.tidy_rules(v)) if len(L) >= len(options) * .6 else None
-        v, who = self.online("Deciding the design system", TA.choices_text(name, about, answers, d, options, fonts), TA.DESIGN_SYS, 7000, grow, fine, 90)
+        v, who = self.online("Deciding the design system", TA.choices_text(name, about, answers, d, options, fonts) + chance, TA.DESIGN_SYS, 7000, grow, fine, 90)
         if v: got[:] = v[0]; rules = v[1]; self.emit("choices", choices=got)
         names = {o["k"]: o["n"] for o in options}; sysm = None   # what is missing is decided here, one step at a time
         for o in options:
             if any(c["k"] == o["k"] for c in got): continue
-            sysm = sysm or TA.step_sys(name, about, answers, d); self.step(f"Deciding: {o['n']}", phase="plan"); c = None; wrong = ""
+            sysm = sysm or TA.step_sys(name, about, answers, d) + chance; self.step(f"Deciding: {o['n']}", phase="plan"); c = None; wrong = ""
             for _ in (0, 1):   # an answer that is not an option gets one more try
                 x = self.llm.json(sysm, TA.step_text(o, [{**g, "n": names[g["k"]]} for g in got], fonts, wrong), None, 110, keep="design") or {}; c = TA.tidy_choice({**x, "k": o["k"]}, options, fonts); wrong = str(x.get("pick") or "")[:40]
                 if c or not wrong: break
             if c: got.append(c); self.emit("choices", choices=got)
         if not rules: self.step("Writing the rules", phase="plan"); rules = TA.tidy_rules(self.llm.json(sysm or TA.step_sys(name, about, answers, d), TA.RULES + '\nReturn ONLY JSON: {"rules": [""]}', None, 330, keep="design"))
         self.emit("choices", choices=got, rules=rules)
-    def do_newpart(self, app, about, words, brand):
-        """A component by words, from the design system page."""
-        if not self.part(app, about, PT.split(words), brand): raise Say("This component did not come out right twice. Describe what it looks like in a few more words.")
+    def do_newpart(self, app, about, words, brand, page=None):
+        """A component by words. No page changes: it goes into the library. Apps that are drawn freely get a drawing of exactly this, the others a part built from what the library knows."""
+        import newpart as DP
+        need = PT.split(words) if re.match(r"\s*[^:.,(]{3,30}:\s*\S", str(words)) else {"name": DP.called(words), "shows": str(words).strip()[:400]}
+        need["name"] = DP.called(need["name"]); self.step(f"Making a new component: {need['name']}", phase="draw")
+        if brand.get("draw") == "free":
+            o, why = DP.make(self, app, about, need, brand, page)
+            if o: return self.emit("own", part=o, screen=None, by="")
+        if not self.part(app, about, need, brand): raise Say("This component did not come out right twice. Describe what it looks like in a few more words.")
     def do_idea(self, name="", about=""):
         """The magic button: an idea for an app, or a richer version of the one that is there, written into the field while it is thought of."""
         self.step("Writing an idea", phase="plan"); t = A.idea(self.llm, name, about, lambda x: None)
@@ -323,7 +470,7 @@ class Studio:
         self.emit("screen", screen=sid, **self.kit_build(app, about, s, facts, tabs, screens, nxt, {**brand, "kit": True}, sid, extra=extra, temp=.3, like=like, saw=saw))
     def do_real(self, app, about, facts, tabs, screens, sid, name, html, brand, parts, keys):
         """Boxes and words drawn by hand -> real components in their place."""
-        L = self.c.read(dedupe(html))["list"]; keys = set(keys); at = [i for i, d in enumerate(L) if d.get("_k") in keys]
+        L = self.c.read(dedupe(html), None, brand)["list"]; keys = set(keys); at = [i for i, d in enumerate(L) if d.get("_k") in keys]
         if not at: raise Say("The drawing changed while the agent was working. Try again.")
         keep = [d for i, d in enumerate(L) if i not in at]; whole = not [d for d in keep if C.name(d) not in ("nav-bar", "tab-bar", "button-bar")]; W = HD.sketch(parts)
         extra = "The person drew this " + ("screen" if whole else "part of the screen") + " with plain boxes. From top to bottom:\n- " + "\n- ".join(W) + f"\n\nTurn it into real components: exactly {len(W)}, one for each line and no others, in the same order, with the same words where there are words, and fitting content where a box is empty. A drawn card becomes a card, not a heading." + ("" if whole else " Give only these components, no header and no bar at the bottom.")
@@ -352,26 +499,42 @@ class Studio:
         v, who = TH.ask(system, user, max_tokens, on, self.llm.stop, good, limit, lambda n: self.emit("muse", text="", by=n, gone=True, size=0))
         if self.llm.stop.is_set(): raise M.Stopped()
         self.emit("muse", done=True, by=who or "", text="", size=0); return v, who
-    def do_plan(self, name, about, size=0, brief=None, rules="", sources=None, notes=None):
+    def do_plan(self, name, about, size=0, brief=None, rules="", sources=None, notes=None, own=None, brand=None):
         """The app in phases, thought through in passes: what is wanted, phases and pages, what is on every page phase by phase, then two checks that change what is not good yet.
         Every pass is shown while it runs. One that gets no answer online is done on this Mac, so a slow service costs one pass and never the plan."""
         if sources: notes = self.read_sources(name, about, sources)
         about = about or next((n["app"] or n["say"] for n in notes or [] if n.get("app") or n.get("say")), "") or "see what the person handed over"
-        by = []; far = A.asked(name, about + SR.told(notes, 14000), rules); near = A.asked(name, about + SR.told(notes, 6000), rules); n = [0]
+        t0 = time.time(); by = []; far = A.asked(name, about + SR.told(notes, 14000), rules) + SK.lines(SK.pick("plan", "", brand, 8), 6, 3000) + "\n"; mine = [x for x in SK.pick("plan", "", brand, 3) if x["own"]]; near = A.asked(name, about + SR.told(notes, 6000), rules) + (SK.lines(mine, 4, 700) + "\n" if mine else ""); room = max(A.room(about), 10 if notes else 0)
+        E = {"say": "", "list": None, "open": False}; peek = brand is not None and brand.get("kit") and not self.private and EX.on()
+        def look():
+            def say(t): E["say"] = t; E["open"] and self.step(t, phase="look")
+            try: E["list"] = EX.gather(self.llm, name, about, say)
+            except Exception as e: E["list"] = []; print("  examples:", repr(e)[:300], flush=True)
+        def looked():
+            """Waits for the look at similar apps, when one is under way."""
+            t = self.back
+            if t is None: return
+            if t.is_alive(): E["open"] = True; self.step(E["say"] or "Looking at similar apps", phase="look")
+            while t.is_alive(): t.join(.2)
+            self.back = None
+            if self.llm.stop.is_set(): raise M.Stopped()
         def show(p, stage, **k): self.emit("plan", plan={**p, "stage": stage}, partial=True, **k)
         def go(label, q, read, here, tokens=5000, limit=80, grow=None):
             """One pass: online, or on this Mac."""
-            v, who = self.online(label, q, A.DEEP_SYS, tokens, grow, lambda t: read(A.mend(t)), limit)
+            v, who = self.online(label, q, A.DEEP_SYS, tokens, grow, lambda t: read(A.mend(t)), limit if time.time() - t0 < 120 else min(limit, 50))
             if v:
                 if who not in by: by.append(who)
+                if peek and E["list"] is None and self.back is None: self.back = threading.Thread(target=look, daemon=True); self.back.start()   # while the next pass is thought through online, this Mac has nothing to do
                 return v
+            looked()   # the model on this Mac does one thing at a time
             self.step(label + (", on this Mac" if TH.config()["on"] and not self.private else ""), phase="plan"); return here()
         bare = {"for": "", "understood": "", "facts": [], "risks": [], "tabs": [], "flows": []}; show(bare, 1)
         m = go("Understanding what you want", A.mind_ask(far), A.tidy_mind, lambda: A.mind(self.llm, near)) or {"for": "", "understood": A.ONE(about, 420), "needs": [x for x in (A.ONE(x, 200) for x in re.split(r"[.;\n]+", about)) if len(x) > 8][:9] or [A.ONE(about, 200)], "facts": [], "avoid": [], "risks": []}
         top = {k: m[k] for k in ("for", "understood", "facts", "risks")}; show({**bare, **top, "needs": m["needs"]}, 2)
-        def laid(d): p = A.tidy_phases(d or {}); return p if p and sum(len(f["screens"]) for f in p["flows"]) >= 3 else None
-        p = go("Dividing it into phases and pages", A.lay_ask(far, m), laid, lambda: A.outline(self.llm, near, m), grow=lambda t: (lambda p: p and show({**p, **top, "needs": m["needs"]}, 2))(A.tidy_phases(A.mend(t) or {})))
+        def laid(d): p = A.tidy_phases(d or {}, room); return p if p and sum(len(f["screens"]) for f in p["flows"]) >= 3 else None
+        p = go("Dividing it into phases and pages", A.lay_ask(far, m, n=room), laid, lambda: A.outline(self.llm, near, m, room), grow=lambda t: (lambda p: p and show({**p, **top, "needs": m["needs"]}, 2))(A.tidy_phases(A.mend(t) or {}, room)))
         if not p: raise Say("The planner did not return a usable plan. Describe the app in one or two more sentences.")
+        A.only_named(A.keep_named(p, about), about)
         p.update(top); p["needs"] = [{"need": x, "pages": []} for x in m["needs"]]; done = []
         for f in p["flows"]:
             show(p, 3); full = lambda d: d if d and A.put_pages(json.loads(json.dumps(p)), json.loads(json.dumps(f)), d) >= max(1, len(f["screens"]) - 1) else None
@@ -380,12 +543,28 @@ class Studio:
         seen = None
         for kind in ("cover", "walk"):
             show(p, 4); q = A.check_ask(far, m, p, kind); read = lambda d: d if isinstance(d, dict) and ("ops" in d or "where" in d) else None
+            if kind == "walk" and by and (time.time() - t0 > 170 or sum(len(f["screens"]) for f in p["flows"]) < 7): break   # a small app needs no second check, and nobody wants to wait longer
             if kind == "walk" and not by: break   # the small model is good at one list, and poor at walking through a whole app in its head
             d = go(A.CHECKS[kind][1], q, read, (lambda: A.check(self.llm, near, m, p)) if kind == "cover" else dict, 6000, 90)
             if not isinstance(d, dict): continue
-            ops = A.read_ops(d); ops = ops if by else [o for o in ops if o["do"] in ("add_page", "change_page")][:4]; did = A.run_ops(p, ops); seen = d if d.get("where") else seen
+            ops = A.read_ops(d); ops = ops if by else [o for o in ops if o["do"] in ("add_page", "change_page")][:4]; did = A.run_ops(p, ops, room); seen = d if d.get("where") else seen
             self.emit("said", text=A.ONE(d.get("say"), 300) if did or d.get("say") else "Everything you asked for has its place.", did=did[:8])
-        p["needs"] = A.where(m, seen, p); self.emit("plan", plan=p, by=", ".join(by))
+        looked(); A.onward(A.only_named(p, about))
+        p["needs"] = A.where(m, seen, p)
+        own = list(own or []); W = {}
+        if brand is not None and brand.get("kit"): W = self.shared(name, about, p["facts"], [s for f in p["flows"] for s in f["screens"]], brand)   # decided before the first page is drawn, so that all pages say the same
+        if brand is not None and brand.get("kit"):   # the components were not ready when the person confirmed: now is the time, before the first page is drawn
+            self.emit("plan", plan=p, partial=True, by=", ".join(by))
+            try: own += [] if WD.shop(W) else self.crafted(name, about, WD.told(W) if W.get("things") else "", brand, own, kinds=("main",))   # one part of its own, for the home page: everything else stands on what people know. In a shop a real thing leads the home page, as in every shop
+            except M.Stopped: raise
+            except Exception as e: print("  craft:", repr(e)[:300], flush=True)
+        if peek:
+            if E["list"] is None: self.emit("plan", plan=p, partial=True, by=", ".join(by)); E["open"] = True; look()
+            if self.llm.stop.is_set(): raise M.Stopped()
+            self.examples = E["list"]
+            if self.examples: self.emit("said", text="I looked at " + ", ".join(x["name"] for x in self.examples) + " to see how good apps of this kind arrange their pages.", did=[]); self.emit("examples", list=self.examples)
+        if any(o.get("shape") for o in own): self.step("Giving your drawings their pages", phase="plan"); MD.place(self.llm, name, p, own)
+        self.emit("plan", plan=p, by=", ".join(by))
     def read_sources(self, name, about, sources):
         """Files, long text, pictures and links -> notes for the questions, the design and the plan. Pictures are looked at on this Mac only."""
         out = []
@@ -408,6 +587,12 @@ class Studio:
             if got: out.append(got); self.emit("notes", notes=out)
             else: self.emit("said", text=f"I could not make out anything useful in {n}.")
         return out
+    def do_examples(self, app, about, words=""):
+        """The person wants other apps to be looked at: a kind of app or the name of one."""
+        if not EX.on(): raise Say("Looking at similar apps is switched off.")
+        self.examples = L = EX.gather(self.llm, app, about, lambda t: self.step(t, phase="look"), [words] if words.strip() else None)
+        if not L: raise Say("I found no app with pictures for that. Try other words, for example “recipe planner”, or check the internet connection.")
+        self.emit("examples", list=L); return {"text": "Looked at " + ", ".join(x["name"] for x in L) + "."}
     def do_replan(self, name, about, plan, ask, notes=None):
         """The plan changed by words."""
         q = A.replan_ask(name, about + SR.told(notes, 3000), plan, ask); good = lambda t: (lambda d: d if d and A.read_ops(d) else None)(A.mend(t)); d, who = self.online("Thinking about the plan", q, max_tokens=5000, good=good, limit=60)
@@ -422,13 +607,16 @@ class Studio:
         except M.Stopped: raise
         except Exception: traceback.print_exc()
         self.emit("memory", text=t or "\n".join([*(memory or "").split("\n"), *("- " + x[:150] for x in turns[-9:])])[-1500:].strip())
-    def do_screen(self, app, about, s, facts, tabs, screens, sid, brand, nxt=None, first=False, frm=None, speed="standard", ctx=None):
+    def do_screen(self, app, about, s, facts, tabs, screens, sid, brand, nxt=None, first=False, frm=None, speed="standard", ctx=None, looks=0):
         """Build one screen. The interface sends one of these per screen, so a small edit can go ahead of screens that still wait."""
         s = {"name": s["name"], "purpose": s.get("purpose") or s["name"], "shows": s.get("shows") or [], "main_action": s.get("main_action") or "", "special": s.get("special") or "", "deep": bool(s.get("deep"))}; near = next((x["name"] for x in screens if x["id"] == frm), "")
+        if brand.get("draw") == "free" and (r := F.run(self, app, about, s, facts, tabs, screens, nxt, brand, sid, first, looks, near, f'It is opened from “{near}”.\n' if near and not first else "")): self.show(r, sid); return
         if not s["shows"] and brand.get("kit"):   # a page nobody planned yet: the larger model works it out first
             d, who = self.online(f"Thinking about what belongs on {s['name']}", A.page_ask(app, about, s, facts, [x["name"] for x in screens if x["id"] != sid]), max_tokens=2500, good=lambda t: (lambda p: p if p and p["shows"] else None)(A.tidy_page(A.mend(t) or {})), limit=45)
             if d: s.update(shows=d["shows"], main_action=s["main_action"] or d["main_action"]); self.emit("page", screen=sid, shows=d["shows"], about=d["purpose"], main=d["main_action"])
-        if brand.get("kit"): self.emit("screen", screen=sid, **self.kit_build(app, about, s, facts, tabs, screens, nxt, brand, sid, first, near, ctx=ctx)); return
+        if brand.get("kit"):
+            r = self.kit_build(app, about, s, facts, tabs, screens, nxt, brand, sid, first, near, ctx=ctx); brand = {**brand, "own": [*(brand.get("own") or []), *self.made_here]}
+            self.show(self.looked(r, None, s, app, about, screens, tabs, brand, sid, facts, looks, first, nxt, lambda n, f="": self.another(n, f, app, about, s, facts, tabs, screens, nxt, brand, sid, first)), sid); return
         if not s["shows"] and speed == "sketch": speed = "standard"   # nothing to draw from yet, so it needs a plan
         r = self.build(app, about, s, facts, tabs, screens, nxt, brand, speed, sid, first, extra=f'It is opened from "{near}".' if near else "")
         self.emit("screen", screen=sid, html=r["html"], meta=r["meta"], issues=r["issues"], missing=r["missing"])
@@ -442,6 +630,11 @@ class Studio:
         body = dedupe(html); T = [str(t) for t in (targets or ([target] if target else []))]
         if 'class="m kit' in html: return self.kit_edit(app, about, tabs, screens, sid, name, body, ask, brand, target, nxt, note, facts, ctx)
         if not how and self.words_only(sid, name, body, meta, ask, brand, T, note, target): return
+        r = SP.edit(self, app, about, facts, tabs, screens, sid, name, body, meta, ask, brand, T, how if len(T) == 1 and how in ("after", "before") else None, ctx) if not self.sees(ask, ctx, screens, sid) else None   # small steps on the exact spot; another screen as an example needs the longer way
+        if r and r.get("nav"): self.emit("nav", screen=sid, steps=r["nav"])
+        if r and r.get("html"): self.emit("screen", screen=sid, html=self.photos_in(r["html"], brand), meta=meta, issues=r["issues"], missing=r["missing"], edit=True, spot=True, note=note, target=target, touched=r["touched"], said=r["said"]); return
+        if r and r.get("nav"): return
+        if r and r.get("redraw"): return self.whole(app, about, facts, tabs, screens, sid, name, body, ask, brand, nxt, note)
         P = parts(body); at = {p[0]: p[1] for p in P}; sel = [at.get(t) or plain_text(inner(body)[slice(*(H.find_part(inner(body), t) or (0, 0)))])[:110] or "a picture or icon" for t in T]; more = self.think(app, about, sid, name, ask, ctx, screens, [p[1] for p in P], sel, facts=facts, fence=True)[1]
         given = how; how = None; mine = bool(T)
         if not T:
@@ -459,10 +652,18 @@ class Studio:
                 if x and not same(x["html"], now): r = x; now = x["html"]; m = x["meta"]
                 elif not x: said.append(t)
             if not r: raise Say("The agent did not return a usable version of this part, so nothing was changed. Try a smaller part or simpler words." if said else "The agent left this as it was. Try other words. If the change is about more than this part, select the larger part first.")
-        else:
-            now = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", inner(body)))[:1200]; s = {"name": name, "purpose": ask, "shows": [], "main_action": ""}
-            r = self.build(app, about, s, facts, tabs, screens, nxt, brand, "standard", sid, extra=f"The screen exists already with this content; keep what still fits: {now}{more}")
+        elif SP.WHOLE.search(ask): return self.whole(app, about, facts, tabs, screens, sid, name, body, ask, brand, nxt, note, more)
+        else: raise Say("I could not tell which part of the page you mean, so nothing was changed. Click the part and say it again. To draw the page anew, write “redraw the whole page” and what should be different.")
         self.emit("screen", screen=sid, html=r["html"], meta=r["meta"], issues=r["issues"], missing=r["missing"], edit=True, note=note, target=target, said=("Added a new block." if how else "Changed the selected part." if len(T) == 1 else f"Changed {len(T)} parts." if T else "Drew the whole screen again."))
+    def sees(self, ask, ctx, screens, sid):
+        """The request leans on another page: made like it, or meant for it too."""
+        return ctx is not None and (bool(ctx.get("seen")) or bool(MI.EVERY.search(ask)))
+    def whole(self, app, about, facts, tabs, screens, sid, name, body, ask, brand, nxt, note=None, more=""):
+        """The person wants another page. It is drawn the way all pages of this app are drawn, with what stands on it now."""
+        txt = plain_text(inner(body))[:1200]; me = next((x for x in screens if x["id"] == sid), {}); s = {"name": name, "purpose": me.get("about") or f"The {name} page", "shows": [], "main_action": "", "special": "", "deep": False}; r = None
+        if brand.get("draw") == "free": r = F.run(self, app, about, s, facts, tabs, screens, nxt, brand, sid, False, 0, "", f"The page stands already with these words. Keep its facts, names and numbers: {txt[:900]}\nThe person wants it different now, and this decides: {ask}{more}\n")
+        r = r or self.build(app, about, {**s, "purpose": ask}, facts, tabs, screens, nxt, brand, "standard", sid, extra=f"The screen exists already with this content; keep what still fits: {txt}{more}")
+        self.emit("screen", screen=sid, html=r["html"], meta=r["meta"], issues=r["issues"], missing=r["missing"], edit=True, note=note, target=None, said="Drew the whole screen again.")
     def words_only(self, sid, name, body, meta, ask, brand, T, note, target):
         """Given words for words that are there: no model, nothing else moves."""
         full = inner(body); at = [H.find_part(full, t) for t in T]; at = [a for a in at if a] if T else [(0, len(full))]
@@ -473,8 +674,31 @@ class Studio:
         if new == full: return False
         html = body.replace(full, new, 1); au = self.c.audit(html, brand); self.checked(sid, au["issues"])
         self.emit("screen", screen=sid, html=html, meta=meta, issues=au["issues"], missing=[], edit=True, note=note, target=target, said=worded(P)); return True
-    def do_part(self, app, about, sid, name, ask, sel, around, screens, brand, facts=(), gap=None, note=None, ctx=None):
+    def redo(self, app, about, sid, ask, s, brand, note=None):
+        """One component of a page, written new only for this app: the same words in a form of its own."""
+        node = s["node"]; own = list(brand.get("own") or []); label = s.get("label") or "part"; w = CR.again(node, label, ask)
+        if not w: raise Say("This part holds a picture or too few words to be written new. Describe the change instead, for example “larger numbers”.")
+        tok = self.c.tokens(brand); n0 = sum(1 for o in own if o.get("wrote")); bad = ""
+        for n in range(3):
+            self.step(f"Drawing “{w['name']}” only for this app" if not n else "Trying another form", screen=sid, phase="draw", targets=[s["id"]])
+            form = CR.shape_of(app, w["kind"], n0 + n) + (f". The person wants: {CR.ONE(ask, 260)}. This counts more than the structure" if ask else "")
+            h = CR.section(self.llm.text(CR.SYS, CR.ask(app, brand.get("say", ""), w, tok, n, form), "design", '<section class="w-full', 1400, .25 + .15 * n, until=lambda t: "</section>" in t[-60:]))
+            if self.llm.stop.is_set(): raise M.Stopped()
+            try: got = self.c.craft(h, w["data"], brand) if h else None; o = got and CR.part(w, got, [x["c"] for x in own]); bad = CR.wrong(got, self.c.try_part(o, {**brand, "own": []}) if got else "")
+            except Exception as e: bad = str(e)[:200]
+            if not bad: break
+            print("  redo:", bad, flush=True)
+        else: raise Say("None of the drawings was good enough, so the part stays as it was. Try it again, or say what should be different.")
+        o["kind"] = "one"; new = {"c": o["c"], **{k: node[k] for k in ("title", "value", "text", "badge", "to", "tr") if node.get(k)}}; b = node.get("button") or node.get("action")
+        if b: new["button"] = b if isinstance(b, dict) else {"title": b}
+        if w["data"].get("items"): new["items"] = node["items"]
+        st = (node.get("_s") or {}).get("")
+        st = ";".join(x.strip() for x in str(st or "").split(";") if x.split(":")[0].strip() in ("position", "left", "top", "right", "bottom", "width", "margin", "align-self", "flex"))   # where it stands stays, what it looked like goes
+        if st: new["_s"] = {"": st}
+        self.emit("own", part=o, screen=sid); self.emit("part", screen=sid, changes=[{"id": s["id"], "at": 0, "node": new}], note=note, kept=[], look=True, said=f"“{w['name']}” now has a form that only this app has. You find it in the design system too.")
+    def do_part(self, app, about, sid, name, ask, sel, around, screens, brand, facts=(), gap=None, note=None, ctx=None, alone=False):
         """The locked way to change library screens. The answer is a list of changes to the selected things; the interface puts them in place and touches nothing else."""
+        if alone and sel: return self.redo(app, about, sid, ask, sel[0], brand, note)
         names = [x["name"] for x in screens if x["id"] != sid]; k = dict(app=app, about=about, me=name, names=names, brand=brand, facts=facts); ids = [s["id"] for s in sel]; own = ask
         P = None if gap else X.pairs(ask, [w for s in sel for w in (X.words(s["node"]) if not s["key"] else [s["value"]] if isinstance(s.get("value"), str) else [])])
         if P and all(not s["key"] or isinstance(s.get("value"), str) for s in sel):
@@ -488,6 +712,12 @@ class Studio:
             self.step("Setting the size of the buttons", screen=sid, phase="fix", targets=ids); out = [{**x, "id": sel[x["at"]]["id"]} for x in LO.spread(N, WI.aim(ask, [], N), ask)]
             if not out: raise Say(WI.SMALLEST if Z[0] == "small" else "These buttons already have this size.")
             self.emit("part", screen=sid, changes=out, note=note, kept=[], look=True, said=LO.said(out, sel)); return
+        H = [] if gap else [s for s in sel if not s["key"] or s["key"].startswith("n:")]; one = {s["id"]: i for i, s in reversed(list(enumerate(sel)))}   # a card that is selected speaks for the part it is in
+        if not gap and len(sel) == 1 and not sel[0]["key"] and CR.about_form(ask, sel[0]["node"], brand.get("own")): return self.redo(app, about, sid, ask, sel[0], brand, note)
+        G = self.spaced(ask, [sel[i]["node"] for i in one.values()], brand, screens) if H and len(H) == len(sel) else None
+        if G:
+            self.step("Setting the space between the items", screen=sid, phase="fix", targets=ids)
+            self.emit("part", screen=sid, changes=[{"id": k, "at": i, "node": n} for (k, i), n in zip(one.items(), G[0])], note=note, kept=[], look=True, said=G[1]); return
         gone = WI.exact(ask, N) if N and len(N) == len(sel) and not gap else []
         if gone:   # rows or buttons that are named: they go exactly, without the model
             self.step("Taking it out", screen=sid, phase="fix", targets=ids); out = [{**x, "id": sel[x["at"]]["id"]} for x in LO.spread(N, gone, ask)]
@@ -508,15 +738,80 @@ class Studio:
         kept = []; new = []
         for x in out:   # whole components go through the check as well
             if x.get("node"):
+                x["node"] = CR.same(x["node"], sel[x["at"]]["node"], own)
                 got, k1 = self.c.hold([x["node"]], brand, screens, [sel[x["at"]]["node"]], facts, own); kept += k1
                 if got and got[0] != sel[x["at"]]["node"]: x["node"] = {**{k: v for k, v in x["node"].items() if k[0] == "_"}, **got[0]}
                 else: x.pop("node")
             if x.get("add"): x["add"], k1 = self.c.hold(x["add"], brand, screens, (), facts, own); kept += k1
             if any(x.get(k) for k in ("node", "add", "remove", "value", "set", "style")): new.append(x)
         if not new: raise Say("What came back does not fit the design system, so nothing was changed. " + "; ".join(kept)[:200] + ".")
+        if all(set(x) <= {"id", "at", "node"} and x.get("node") for x in new) and self.same_to_the_eye([x["node"] for x in new], [sel[x["at"]]["node"] for x in new], brand, sid, screens): raise Say(self.NOTHING)
         out = new; self.checked(sid, [], kept); self.emit("part", screen=sid, changes=out, note=note, kept=list(dict.fromkeys(kept)), look=all(set(x) <= {"id", "at", "node", "add"} and not x.get("add") and x.get("node") and {k: v for k, v in x["node"].items() if k != "_s"} == {k: v for k, v in sel[x["at"]]["node"].items() if k != "_s"} for x in out), said=LO.said(out, sel))
     def do_read(self, app, about, screen, on, thread, around, screens, facts=()):
         self.step("Reading the comment", phase="look"); self.emit("read", **LO.read(self.llm, app, about, screen, on, thread, around, screens, facts))
+
+    def another(self, n, fault, *a):
+        """The page put together in another way: the next structure for this kind of page, or, when there is none left, freely, with what was wrong in mind."""
+        if n == 1 or not self.loose:
+            r = self.page_build(*a, "", "", n)
+            if r: return r
+        if self.loose: return None   # once is enough
+        self.loose = True; app, about, s, facts, tabs, screens, nxt, brand, sid, first = a[:10]
+        was, self.free = self.free, True
+        try: return self.kit_build(app, about, s, facts, tabs, screens, nxt, brand, sid, first, "", f"\nAn earlier version had this fault, make it better: {fault}" if fault else "")
+        finally: self.free = was
+    def looked(self, r, L, s, app, about, screens, tabs, brand, sid, facts, looks, first=False, nxt=None, other=None):
+        """The agent looks at its own page and improves it, round by round (review.py). Whatever goes wrong here, the page that was drawn stays."""
+        if not looks: return r
+        self.loose = False
+        self.emit("live", screen=sid, kit=(L := L or self.c.read(r["html"], None, brand)["list"])); name = {x["id"]: x["name"] for x in screens}
+        try: best, _, story = RV.run(self, r, L, s, app, about, screens, tabs, brand, sid, facts, int(looks), s["name"] in tabs or first, name.get(nxt, ""), None if self.free else other, icon=tab_icon, skills=SK.lines(SK.pick("review", PG.by_name(s["name"]), brand, 2), 3, 600), rules=LO.system_note(brand), page=C.ask_screen(app, about, s, facts, tabs, screens, s["name"] in tabs or first, name.get(nxt, ""), "", WD.told(self.world, PG.by_name(s["name"])) if WD.ready(self.world) else "", brand.get("say", ""), False, rules=brand.get("rules", "")))
+        except M.Stopped: return {**r, "halted": True}
+        except Exception as e: traceback.print_exc(); print("  review:", str(e)[:200], flush=True); return r
+        return {**best, "story": story, "looks": RV.summary(story), **({"draft": r["html"]} if best["html"] != r["html"] else {})}
+    def show(self, r, sid, **k):
+        """A page goes to the interface. When the person stopped while the agent was only improving it, the page is kept all the same."""
+        halt = r.pop("halted", False); self.emit("screen", screen=sid, **r, **k)
+        if halt: raise M.Stopped()
+    def tab_drawing(self, n): return LUC_OF(tab_icon(n)), tab_icon(n)
+    def photos_in(self, html, brand):
+        """The photo places of a freely drawn page get their photos: those on this Mac first, the internet only when the project allows it."""
+        asks = list(dict.fromkeys(html_un(x) for x in re.findall(r'\sdata-ph="([^"]+)"', html)))[:12]; mode = brand.get("pics") or "none"; pid = (self.job or {}).get("project") or ""
+        if not asks or mode == "none": return html
+        got = {}
+        try:
+            for q, p, _ in PI.fill([q[:60] for q in asks], self.folder(pid) if pid and self.folder else tempfile.gettempdir(), pid or "none", mode if mode in ("web", "auto") and pid and self.folder and not self.private else "pack"):
+                if p: got[q] = p
+        except Exception as e: print("  photos:", str(e)[:160], flush=True)
+        def f(m, name, p):
+            return m + f'<img src="{html_text(p["src"])}" alt="{name}" loading="lazy" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none"></div>'
+        used = {p["id"] for p in got.values() if p.get("id")}; small = lambda t: (h := re.search(r"\b(?:h|size)-(?:\[(\d+)px\]|(\d+)\b)", t)) and int(h[1] or int(h[2]) * 4) <= 96
+        def more(q):
+            p = next((p for p in PI.local(q, 6, used) if p["id"] not in used), None) or PI.topic(q, used)
+            if p: used.add(p["id"])
+            return p
+        plan = []; at = {}
+        for m in re.finditer(r'<div[^>]*\sdata-ph="([^"]+)"[^>]*>', html):   # the same words on two large places: another photo, never the same one twice
+            q = html_un(m.group(1))[:60]; p = got.get(q)
+            if p and not small(m.group(0)): p = more(q) if q in at else p; at[q] = 1
+            plan.append((m, p))
+        for m, p in reversed(plan):   # the photo takes the place of the sign and the words that stood for it
+            if p: a, b = __import__("dz_html").element_at(html, m.start()); html = html[:a] + f(m.group(0), m.group(1), p) + html[b:]
+        return self.c.over(html, brand) if any(p for _, p in plan) else html
+    folder = None   # project -> where its pictures are kept, set by the server
+    private = False
+    def do_better(self, app, about, s, facts, tabs, screens, sid, html, brand, nxt=None, first=False, looks=3):
+        """The same for a page that is there already."""
+        if 'class="m kit' not in html and brand.get("draw") == "free" and 'class="m' in html:
+            r = F.improve(self, app, about, {"name": s["name"], "purpose": s.get("purpose") or s["name"], "shows": s.get("shows") or [], "main_action": s.get("main_action") or ""}, facts, tabs, screens, nxt, brand, sid, html, first, looks or 2)
+            if r.get("same"): self.emit("fine", screen=sid, text=r["looks"] or "I looked at it and left it as it is.", story=r["story"]); return
+            self.show(r, sid, edit=True, said=r.get("looks") or ""); return
+        if 'class="m kit' not in html: raise Say("Only pages made of components can be improved this way.")
+        s = {"name": s["name"], "purpose": s.get("purpose") or s["name"], "shows": s.get("shows") or [], "main_action": s.get("main_action") or "", "special": "", "deep": False}
+        L = self.c.read(html, None, brand)["list"]; r = {"html": html, "meta": {"kit": True, "status": "light" if brand.get("dark") else "dark"}, "issues": self.c.audit(html, brand)["issues"], "missing": []}
+        r = self.looked(r, L, s, app, about, screens, tabs, brand, sid, facts, looks or 3, first, nxt, lambda n, f="": self.another(n, f, app, about, s, facts, tabs, screens, nxt, brand, sid, first))
+        if "draft" not in r and not r.get("halted"): self.emit("fine", screen=sid, text=r.get("looks") or "I looked at it and left it as it is.", story=r.get("story") or []); return
+        self.show(r, sid, edit=True, said=r.get("looks") or "")
 
     def do_review(self, app, about, sid, name, purpose, html, brand):
         """The critic looks at the finished screen. Its remarks become notes the person can send or drop."""
@@ -524,7 +819,7 @@ class Studio:
         self.step(f"Looking at {name}", screen=sid, phase="look"); png = pc.temp(f"dizzy-{os.getpid()}.png"); self.c.picture(html, brand, png); au = self.c.audit(html, brand)["issues"]; items = []
         for i in au:
             if i["severity"] == "major" and i.get("element"): w = re.search(r'"(.*?)"?$', i["element"]); items.append({"i": locate(html, w.group(1)[:24]) if w else None, "text": i["problem"]})
-        for i in A.critique(self.llm, f"{name} screen of {app}. {purpose}", crops(png)) or []:
+        for i in A.critique(self.llm, f"{name} screen of {app}. {purpose}" + SK.lines(SK.pick("review", PG.by_name(name), brand, 3), 3, 900), crops(png)) or []:
             t = f"{i.get('problem', '')} {i.get('fix', '')}".strip()
             if t: items.append({"i": locate(html, str(i.get("element", ""))[:24]), "text": t[:240]})
         os.unlink(png); seen = set(); self.emit("review", screen=sid, items=[x for x in items if x["i"] and not (x["text"] in seen or seen.add(x["text"]))][:5])
@@ -533,11 +828,14 @@ class Studio:
         """Other drawings of the same screen, each told to lay it out differently. The screen itself is not touched: the person picks."""
         if 'class="m' not in html: raise Say("Draw this screen first, then ask for versions of it.")
         now = plain_text(inner(html))[:900]; kit = 'class="m kit' in html
-        if kit: now = "\n".join(json.dumps(C.slim(d), ensure_ascii=False, separators=(",", ":")) for d in self.c.read(html)["list"])[:3500]
+        if kit: now = "\n".join(json.dumps(C.slim(d), ensure_ascii=False, separators=(",", ":")) for d in self.c.read(html, None, brand)["list"])[:3500]
         for n in range(count):
             if kit:
-                title, how = KIT_LAYOUTS[(seed + n) % len(KIT_LAYOUTS)]; r = self.kit_build(app, about, {"name": name, "purpose": purpose or name, "shows": [], "main_action": ""}, facts, tabs, screens, nxt, brand, sid, first, extra=f"The screen exists already:\n{now}\nWrite another version with the same facts and the same main button, but with other components: {how}", temp=.7)
+                title, how = KIT_LAYOUTS[(seed + n) % len(KIT_LAYOUTS)]; title = f"Layout {seed + n + 2}"; r = self.kit_build(app, about, {"name": name, "purpose": purpose or name, "shows": [], "main_action": ""}, facts, tabs, screens, nxt, brand, sid, first, extra=f"The screen exists already:\n{now}\nWrite another version with the same facts and the same main button, but with other components: {how}", temp=.7, seed=seed + n + 1)
                 self.emit("version", screen=sid, title=title, html=r["html"], meta=r["meta"], issues=r["issues"]); continue
+            if brand.get("draw") == "free" and brand.get("art"):   # another arrangement: something else leads the page
+                k = list(F.LEAD)[(seed + n + sum(map(ord, name))) % len(F.LEAD)]; r = F.run(self, app, about, {"name": name, "purpose": purpose or name, "shows": [], "main_action": ""}, facts, tabs, screens, nxt, brand, sid, first, 0, more=f"The page exists already with these words: {now}\nKeep its facts, numbers and main button, but arrange it in a clearly different way. This time it is led by {F.LEAD[k]}.\n", temp=.75)
+                self.emit("version", screen=sid, title=f"Layout {seed + n + 2}", html=r["html"], meta=r["meta"], issues=r["issues"]); continue
             title, how = LAYOUTS[(seed + n) % len(LAYOUTS)]; self.step(f"Drawing another version of {name}, {n + 1} of {count}", screen=sid, phase="draw")
             r = self.build(app, about, {"name": name, "purpose": purpose or name, "shows": [], "main_action": ""}, facts, tabs, screens, nxt, brand, "standard", sid, first, extra=f"The screen already exists with this content. Keep the same facts, numbers and main button: {now}\nThis version must be laid out differently: {how}")
             self.emit("version", screen=sid, title=title, html=r["html"], meta=r["meta"], issues=r["issues"])
@@ -555,7 +853,7 @@ class Studio:
         if 'class="m' not in html: raise Say("Only screens built by the agent can have these versions.")
         kinds = [k for k in ("empty", "loading", "error", "offline") if k in kinds]; body = inner(html); text = plain_text(body); act = max((plain_text(body[slice(*H.element_at(body, m.start()))]) for m in re.finditer(r'<[a-zA-Z][\w-]*[^>]*data-k="button"[^>]*>', body)), key=len, default="")
         self.step(f"Writing the words for {name}", screen=sid, phase="plan"); words = A.state_words(self.llm, app, about, name, text, act[:40], kinds)
-        icon = {"empty": LUC[tab_icon(name)] if tab_icon(name) not in ("home", "grid", "plus") else LUC["sparkles"], "error": LUC["warning"], "offline": LUC["wifi"] + '<path d="M3 3l18 18"/>', "loading": ""}
+        icon = {"empty": LUC_OF(tab_icon(name)) if tab_icon(name) not in ("home", "grid", "plus") else LUC["sparkles"], "error": LUC["warning"], "offline": LUC["wifi"] + '<path d="M3 3l18 18"/>', "loading": ""}
         parts = self.c.read(html)["list"] if 'class="m kit' in html else None
         for k in kinds:
             if self.llm.stop.is_set(): raise M.Stopped()
@@ -602,7 +900,7 @@ def told(i):
     """A measured problem in plain words."""
     w = re.search(r'"(.*?)"?$', i.get("element") or ""); w = f"“{w.group(1).strip()[:30]}”" if w and w.group(1).strip() else "Something"
     return f"{w} {WORDS[i['kind']]}" if i["kind"] in WORDS else i["problem"][:160].rstrip(".")
-def unsure(i): return i["kind"] == "low_contrast" and "contrast 1.0" in i["problem"]   # words on a picture: what is behind them cannot be measured
+def unsure(i): return i["kind"] == "low_contrast" and ("contrast 1.0" in i["problem"] or bool(re.search(r'"[★☆ ]+"?$', i.get("element") or "")))   # words on a picture: what is behind them cannot be measured
 def plain_text(h): return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<(style|svg)\b.*?</\1>", " ", h, flags=re.S))).strip()
 def inner(html):
     m = re.search(r'<div class="m[^>]*>', html); s, e = H.element_at(html, m.start()); return html[m.end():e - len("</div>")]

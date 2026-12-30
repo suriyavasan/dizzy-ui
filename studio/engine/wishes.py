@@ -330,3 +330,22 @@ def right(ask, ops, L, at=0):
     if at <= 0 and (X := exact(ask, L)): return X
     o = keep(ask, spare(ask, room(ask, ops), L, at), L); return o if at > 0 else aim(ask, calm(ask, sure(ask, o, L), L), L)
 SMALLEST = "These buttons are already small, 36 px high and only as wide as their words. Write a height, for example “make the button 32 px high”, to go lower."
+
+
+# ---- the space between the items of a part
+SPACE = re.compile(r"\b(?:a?spac(?:e|es|ing|eing)|gaps?|breathing room|(?:further |more )?apart|too (?:close|near|tight)|touch(?:ing|es)?|stuck together|cramped|crammed|sticking together)\b", re.I)
+NOT_SPACE = re.compile(r"\b(?:letters?|lines? ?(?:height|spac\w+)|words?|padding|inside|above|below|under|around|top|bottom|left|right|margins?|header|title|icons?|photos?|pictures?|storage|free space|parking|workspace)\b|\b(?:add|insert|put|show|make|create)\s+(?:me\s+)?(?:an?|another|new)\s+(?!(?:bit|little|lot|small|big|bigger|larger|wider|smaller|\d+|gap|space|spacing)\b)\w+", re.I)
+LESS = re.compile(r"\b(?:less|smaller|reduce|decrease|tighter|closer|too (?:much|big|wide|large|far)|remove|no (?:gap|space|spacing)|without)\b", re.I)
+def space(ask):
+    """"Leave spacing in between the containers" -> "more", "less" or a number of pixels. None: the request is about something else."""
+    t = str(ask).strip()
+    if len(t) > 140 or not SPACE.search(t) or NOT_SPACE.search(t) or re.search(r"[.;]\s+\S+\s+\S+|\b(?:and|then|also)\s+(?:make|change|add|remove|use|turn|set|move)\b", t): return None
+    m = re.search(r"\b(\d{1,2})\s*(?:px|pixels?|points?|pt)?\b(?!\s*(?:items?|cards?|rows?|boxes|containers?|columns?|parts?))", t)
+    if m: return int(m[1])
+    if re.search(r"\b(?:remove|no|without|delete)\s+(?:the |any |all |this |that )*(?:extra )?(?:gaps?|spac\w+)\b", t, re.I) and not re.search(r"\bthere (?:is|are|'?s)\b|\bhas no\b", t, re.I): return 0
+    if re.search(r"\b(?:there (?:is|are)|there'?s|has|have|with|got|see) (?:no|not? (?:any|enough)|too little|zero|without)\b|\b(?:isn'?t|aren'?t|not) (?:enough|any)\b|\btoo (?:close|near|tight|little)\b", t, re.I): return "more"
+    return "less" if LESS.search(t) else "more"
+def spaced(want, have):
+    """What the gap becomes: a first gap is 12, after that a step that can be seen."""
+    if isinstance(want, int): return min(want, 64)
+    return min(64, max(12, have + 8)) if want == "more" else max(0, have - 8 if have > 8 else 0)

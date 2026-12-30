@@ -12,16 +12,76 @@ def _pass(user):
         return d
     if "Check this plan against" in user: return {"say": "Everything has a page. I put the price on the booking page.", "where": {"1": ["Home", "Walker"], "2": ["Walker"], "3": ["Booked"], "4": ["Activity"]}, "ops": [{"do": "change_page", "name": "Booked", "page": {"points": ["Time and place", "$18 for 30 minutes", "Message to Mia"]}}]}
     if "use this app in your head" in user: return {"say": "The way from Home to Booked works. Nothing to change.", "where": {"1": ["Home"], "2": ["Walker"], "3": ["Booked"], "4": ["Activity"]}, "ops": []}
+    if "Invent " in user and " parts that exist only in this app" in user: return {} if "fail" in user else MADE2 if "already seen" in user else MADE
+    if "Three components of this app are made new" in user: return {} if "fail" in user or re.search(r"App: \w+ test\.", user) else WROTE   # "Kit test", "Agent test": apps of the checks about library parts
+    if "Fill one part for it" in user: return {"parts": []}
+    if "Parts that were made for this app" in user: return {"places": [{"part": 1, "page": 1}, {"part": 2, "page": 4}, {"part": 3, "page": 99}]}
     if "<material>" in user: return {"app": "Owners find a dog walker nearby and book a walk.", "say": "A brief for the app.", "points": ["Riders pay with cash", "Prices in rupees", "The first page shows the next walk"]}
+MADE = {"parts": [{"name": "Lead line", "shape": "path", "form": "road", "shows": "The walk as one line with its stops and where the dog is now.", "title": "Walk with Mia", "value": "1.2 km", "text": "20 minutes left", "items": [{"title": "Home", "value": "5:30"}, {"title": "Pine Ridge", "value": "5:45", "on": True}, {"title": "Lake", "value": "5:55"}, {"title": "Home again", "value": "6:00"}]},
+    {"name": "Treat jar", "shape": "vessel", "form": "jar", "shows": "How many walks are left in the jar you paid for.", "title": "Walks left", "value": "7 of 10", "level": 70, "items": []}, {"name": "The pack", "shape": "orbit", "form": "rings", "shows": "Which walkers are close to your door.", "title": "Walkers near you", "value": "You", "items": [{"title": "Mia", "value": "300 m", "level": 20, "on": True}, {"title": "Omar", "value": "900 m", "level": 60}, {"title": "Lena", "value": "1.4 km", "level": 90}]},
+    {"name": "Dog clock", "shape": "ring", "form": "clock", "shows": "How the day of the dog is divided.", "title": "Biscuit's day", "value": "14 h", "text": "asleep", "items": [{"title": "Sleep", "value": "14 h", "level": 60, "icon": "moon"}, {"title": "Walk", "value": "2 h", "level": 12, "icon": "tree"}, {"title": "Play", "value": "3 h", "level": 18, "icon": "ball"}]}, {"name": "Broken", "shape": "hologram", "form": "x", "title": "No"}, {"name": "One sided", "shape": "scales", "form": "scales", "title": "No", "items": [{"title": "Only one"}]}]}
+MADE2 = {"parts": [{"name": "Collar tags", "shape": "stamps", "form": "coins", "shows": "Every park the dog has been to.", "title": "Parks", "value": "3 of 4", "items": [{"title": "Pine", "icon": "tree", "on": True}, {"title": "Lake", "icon": "fish", "on": True}, {"title": "Mill", "icon": "home", "on": True}, {"title": "Hill", "icon": "flag", "on": False}]}, {"name": "Rain or walk", "shape": "scales", "form": "seesaw", "shows": "Whether it is better to go now or later.", "title": "Now or later", "items": [{"title": "Now", "value": "Dry", "level": 80, "icon": "sun"}, {"title": "Later", "value": "Rain", "level": 30, "icon": "cloud"}]}, {"name": "Paw steps", "shape": "beads", "form": "steps", "shows": "Days in a row with a walk.", "title": "Days with a walk", "value": "9 of 14", "level": 64}]}
+WROTE = {"main": {"name": "Next walk", "use": "When the dog goes out next.", "title": "Next walk", "value": "17:30", "text": "Mia is on her way", "items": [{"title": "Walker", "value": "Mia"}, {"title": "Way", "value": "2.1 km"}, {"title": "Price", "value": "$18"}]},
+    "rows": {"name": "Walkers nearby", "use": "Who is free today.", "title": "Free today", "items": [{"title": "Mia Torres", "text": "Free at 5:30 PM", "value": "$18", "icon": "dog"}, {"title": "Omar Diaz", "text": "Free at 6:15 PM", "value": "$20", "icon": "tree"}, {"title": "Lena Ruiz", "text": "Free at 7:00 PM", "value": "$16", "icon": "sun"}]},
+    "next": {"name": "Book again", "use": "Books the walk of last week once more.", "title": "Same walk tomorrow?", "value": "$18", "text": "Mia is free at 5:30 PM", "badge": "Again", "button": "Book it"}}
+def _wrote(user):
+    """One component as the trained designer writes it: a section with Tailwind classes that uses every word of the content."""
+    d = json.loads(user.split("add no other words:\n")[1].split("\n")[0]); I = d.get("items") or []; w = lambda k, c: f'<p class="{c}">{d[k]}</p>' if d.get(k) else ""; rows = I and "icon" in I[0]
+    row = lambda i: f'<div class="flex items-center gap-3 border-b border-[#dddddd] py-3"><i data-lucide="{i["icon"]}" class="w-6 h-6"></i><div class="min-w-0 flex-1"><p class="text-[16px] font-bold">{i["title"]}</p><p class="text-[14px]">{i.get("text", "")}</p></div><p class="text-[22px] font-bold">{i.get("value", "")}</p></div>' if rows else f'<div class="flex items-center justify-between gap-3 py-2"><p class="text-[14px]">{i["title"]}</p><p class="text-[16px] font-bold">{i.get("value", "")}</p></div>'
+    return '<section class="w-full flex flex-col gap-3">' + w("badge", "text-[14px] font-bold") + w("title", "text-[20px] font-bold") + w("value", "text-[48px] font-bold leading-none") + w("text", "text-[14px]") + (f'<div class="flex flex-col gap-1">{"".join(map(row, I))}</div>' if I else "") + (f'<button class="w-full rounded-full bg-[#222222] text-[#ffffff] py-3 text-[16px] font-bold">{d["button"]}</button>' if d.get("button") else "") + "</section>"
+THINGS = """shoes
+Court Classic | White, low-top | ₹799 | ₹1,299 | 4.3 | white sneakers
+Metro Runner | MRP ₹1,599 struck through | ₹899 | ₹1,599 | 4.1 | grey running shoes
+Court Classic | twice | ₹1 | - | - | shoes
+Street Runner | Black mesh | ₹749 | - | 4.4 | black sneakers
+Harbour Slip-on | Brown leather | ₹1,099 | - | 4.6 | brown leather shoes
+Sand Slide | Rubber | ₹449 | ₹699 | - | beach slides
+Trail Boot | Waterproof | ₹1,999 | - | 4.8 | brown boots
+"""
+IDEA = {"title": "Trail marker", "idea": "Paint marks on trees give the app its red and its heavy letters.", "signature": "The time of the next walk, very large", "colors": {"ground": "#f3efe4", "surface": "#ffffff", "text": "#1d2a22", "muted": "#5d6a60", "main": "#c03a22", "onmain": "#ffffff", "accent": "#1f6b4a"},
+    "fonts": {"head": "Archivo Black", "text": "Karla"}, "shape": "corners 6px, thin lines", "type": "largest 72px, headings 22px, text 16px, small 13px", "bar": "words", "rules": ["The next walk always leads."], "never": ["White cards on grey"],
+    "page": ["The time of the next walk in very large letters: \"17:30\"", "Full-width photo of the dog, 200px high", "Bar chart of the walks this week, 100px high", "Rows of walkers: \"Mia Torres\", \"Omar Diaz\"", "Red button \"Book a walk\""]}
+def _drawn(user):
+    """A page as the trained designer writes it, by the names of its page: with a photo, a chart and icons by name."""
+    n = re.search(r"Design the (.+?) screen", user)[1]; main = (re.search(r"main button (#[0-9a-f]{6})", user) or [0, "#c03a22"])[1]; act = (re.search(r"The main button says “(.+?)”", user) or [0, "Book a walk"])[1]; back = '<a class="block px-5 pt-3"><i data-lucide="arrow-left" class="w-6 h-6"></i></a>' if "way back" in user and "No tab bar" in user and "It begins" in user else ""
+    row = lambda a, b: f'<div class="flex items-center gap-3 py-3 border-b border-[#1d2a22]"><div data-photo="{a}" class="w-12 h-12 rounded-[6px]"></div><div class="flex-1"><p class="text-[16px] font-bold">{a}</p><p class="text-[13px] text-[#5d6a60]">Free today</p></div><p class="text-[18px] font-bold">{b}</p></div>'
+    return ('<!DOCTYPE html>\n<html><head><meta charset="utf-8"><script src="https://cdn.tailwindcss.com"></script><style>html,body{margin:0;width:390px}body{min-height:844px;background:#f3efe4;font-family:Karla,sans-serif;color:#1d2a22}</style></head><body><div class="w-[390px] min-h-[844px] bg-[#f3efe4] pb-[100px] pt-[54px]">'
+            f'{back}<header class="px-5 pt-3"><p class="text-[16px] text-[#5d6a60]">{n}</p><h1 class="text-[72px] leading-none" style="font-family:Archivo Black">17:30</h1></header><div data-photo="brown dog" class="w-full h-[200px] mt-4"></div><section class="px-5 pt-5"><h2 class="text-[22px] font-bold">This week</h2><div data-chart="bar" data-values="2,4,3,5" data-labels="Mon,Tue,Wed,Thu" class="w-full h-[100px] text-[#1f6b4a]"></div></section>'
+            f'<section class="px-5 pt-5">{row("Mia Torres", "$18")}{row("Omar Diaz", "$20")}</section><div class="px-5 pt-5"><button class="w-full h-14 rounded-[6px] bg-[{main}] text-[#ffffff] text-[16px] font-bold">{act}</button></div></div></body></html>')
+def _part(pre):
+    """One part as the model fills it: the rest of the line after the forced beginning."""
+    c = json.loads(C.close(pre.rstrip('"').rstrip(",")))["c"] if '"title":"' not in pre[-9:] and '"hint":"' not in pre[-8:] else ""
+    if not c: return 'New for you"'
+    f = re.search(r"^" + re.escape(c) + r"\((.*?)\)(?= v:| [a-z0-9A-Z])", C.catalogue()[0], re.M); f = f[1] if f else "title,text"; d = {}
+    if "items[" in f: d["items"] = [{"title": f"Row {n}", "text": f"About {n}", "value": str(n * 3), "icon": "star", "hex": "#884422", **({"on": True} if n == 1 else {})} for n in range(1, 5)]
+    d.update({k: v for k, v in {"title": f"The {c}", "text": "Two words", "value": "12", "img": "white sneakers", "max": 5}.items() if re.search(r"\b" + k + r"\b", re.sub(r"\[.*?\]", "", f)) and f'"{k}":' not in pre}); t = json.dumps(d, ensure_ascii=False)
+    return (t[2:] if pre.endswith('"') else t[1:]) + "\n"
 class FakeLLM:
     model = True
+    def text(self, system="", user="", *a, **k):
+        pre = k.get("prefill", a[1] if len(a) > 1 else "")
+        if pre and k.get("keep") == "page": self.nap(.05); return pre + _part(pre.split("\n")[-1])
+        if "Write the 8 main things of this app" in user: self.nap(.2); return pre + THINGS if pre.count("|") < 3 else pre
+        if "Which kind of page is this?" in user: return "other"
+        if "art director" in system: self.nap(.2); return json.dumps({"lead": "The time", "page": IDEA["page"]} if "Now direct this page" in user else IDEA)
+        if user.startswith("iOS app '") and pre.startswith("<!DOCTYPE"):
+            h = _drawn(user); on = k.get("on"); self.drew = getattr(self, "drew", 0) + 1
+            for n in range(1, 5): self.nap(.15); on and on(h[:len(h) * n // 4])
+            return h
+        self.nap(.3); return _wrote(user) if "Write one <section" in user else ""
     def __init__(self): import threading; self.stop = threading.Event()
     def nap(self, s):
         t = time.time()
         while time.time() - t < s:
             if self.stop.is_set(): raise M.Stopped()
             time.sleep(.05)
-    def look(self, system, user, images, role=None, max_tokens=900): self.nap(.5); return '{"say": "A sketch of a home page", "points": ["Big button at the bottom", "Green and cream"]}'
+    def look(self, system, user, images, role=None, max_tokens=900):
+        self.nap(.5)
+        if "Two designs of this page side by side" in user: self.sides = getattr(self, "sides", 0) + 1; return json.dumps({"why": "The left one is clearer", "better": "right" if self.sides % 2 else "left"}) if not getattr(self, "worse", False) else '{"why": "", "better": "left"}'
+        if "the one fault that person would notice" in user:
+            if "Faulty" not in user or "Already tried" in user and "Stubborn" not in user: return '{"sees": ["a list"], "fault": "", "serious": false, "change": ""}'
+            return '{"sees": ["a list"], "fault": "The numbers are missing.", "serious": true, "change": "Add the numbers of this week."}'
+        return '{"say": "A sketch of a home page", "points": ["Big button at the bottom", "Green and cream"]}'
     tap = None
     def json(self, system="", user="", *a, **k):
         self.nap(.4)
@@ -51,6 +111,8 @@ def _online(system, user, max_tokens=9000, on=None, stop=None, good=None, limit=
     """The free online thinker, played: thoughts first, then the answer grows. "offline" in the words plays the case that nobody answers."""
     if not TH.config()["on"] or "offline" in user: return None, None
     if "MAKE" in system or "draws one component" in system: d = {"title": "Fretboard", "use": "shows where the fingers go", "say": "guitar chord", "demo": {"title": "C major", "items": [{"title": "Ring", "value": "3"}, {"title": "Middle", "value": "2"}]}, "html": "<div style='background:var(--surface);border-radius:var(--rl);padding:16px'><b style='font-size:17px'>{{title}}</b><svg viewBox='0 0 318 120' style='width:100%;display:block'><line x1='0' y1='20' x2='318' y2='20' style='stroke:var(--text);stroke-width:2'/><line x1='0' y1='60' x2='318' y2='60' style='stroke:var(--text);stroke-width:2'/><circle cx='80' cy='40' r='12' style='fill:var(--primary)'/></svg><script>alert(1)</script><div style='display:flex;gap:16px' onclick='alert(2)'>{{#items}}<span style='font-size:14px'>{{title}} {{value}}</span>{{/items}}</div></div>"}
+    elif "Write the 8 main things of this app" in user: return None, None
+    elif "art director" in system: d = {"lead": "The time", "page": IDEA["page"]} if "Now direct this page" in user else IDEA
     elif "multiple-choice questions" in user: d = QS
     elif "Choose the direction" in user: d = {"title": "Second look" if "already seen" in user else "Dog-eared map", "idea": "Every walk is a line on a well-used paper map, with one marker colour for what happens next.", "signature": "The route of the walk, drawn as one thick marker line", "refs": [{"id": "oura", "take": "Warm paper instead of white"}, {"id": "Uber", "take": "One decision a page"}, {"id": "nonsense", "take": "x"}, {"id": "basecamp", "take": "A marker for what matters"}]}
     elif "decide the design system" in user: d = {"choices": [{"k": k, "pick": p, "why": w} for k, p, w in PICKS], "rules": ["Always show when the next walk starts", "Always use a real photo of the walker", "Never show more than one big button."]}
@@ -70,6 +132,7 @@ A.compact = lambda llm, app, about, memory, turns, on=None: (llm.nap(1), "- Like
 import parts as PT
 PT.need = lambda llm, app, about, page, want: {"name": "Fretboard", "shows": "Six strings with dots"} if "fretboard" in (page + want).lower() else None
 class Studio(O.Studio):
+    free = os.environ.get("DIZZY_FAKE_PAGES") != "1"   # most checks play a model that puts its pages together by itself; t_pages.py checks the structures
     def __init__(self): super().__init__(); self.llm = FakeLLM(); self.llm.tap = self.tap; self.k = 0; S1[:] = [self.llm]
     def build(self, app, about, s, facts, tabs, screens, nxt, brand, speed, sid, first=False, extra=""):
         self.step(f"Planning {s['name']}", screen=sid, phase="plan"); self.llm.say(f"iOS app '{app}', a dog walking app. {s['name']}: a large card with the next walk, three numbers, and a list of walkers nearby.", 1); page = open(P[self.k % len(P)]).read(); self.k += 1; self.step(f"Drawing {s['name']}", screen=sid, phase="draw")
@@ -99,6 +162,7 @@ def _write(llm, q, on=None, temp=.5, max_tokens=1500):
 def _change(llm, ask, L, app="", about="", me="", target=None, part="", names=(), on=None, rules=""):
     ask = ask.split("\n")[0]; n = target or 2; llm.say(json.dumps({"do": "replace", "n": n, "c": L[n - 1]["c"], "title": ask[:24]}), 1.5)
     if "same" in ask: return []
+    if "numbers are missing" in ask: return [{"n": n, "do": "replace", "c": L[n - 1]["c"], "title": "This week in numbers" if L[n - 1].get("title") != "This week in numbers" else "Numbers of this week"}]
     if "cannot see" in ask: return [{"n": n, "do": "replace", "c": L[n - 1]["c"], "style": {"size": 1}}]
     if "new price" in ask: n = next(i for i, d in enumerate(L) if "$18" in json.dumps(d)); return [{"n": n + 1, "do": "replace", **json.loads(json.dumps(L[n]).replace("$18", "$21"))}]
     return [{"n": n, "do": "replace", "c": L[n - 1]["c"], "title": ask[:24]}]
@@ -145,3 +209,11 @@ MI.think = _think
 
 def _idea(llm, name, about, on=None): t = (about + " They see who is close, agree on a time and leave a short note afterwards.") if about.strip() else "Neighbours lend each other tools: see what is close by, ask for it, and agree on a time to bring it back."; llm.say(t, 1); return t
 A.idea = _idea
+
+import examples as EX
+def _gather(llm, app, about, say, terms=None, n=3, most=2):
+    """Similar apps, played: two apps, or the one that was asked for. Nothing goes online in a test."""
+    if "offline" in about or terms and "nothing" in terms[0]: return []
+    say("Looking for similar apps: dog walking"); llm.nap(.3); say("Looking at how Rover arranges its pages"); llm.nap(.3); P = [{"kind": "home", "parts": ["search-bar", "hero", "carousel", "list"], "idea": "One large picture leads and the search stands above it."}, {"kind": "details", "parts": ["image", "rating-summary", "text"], "idea": "Rating and price stand right under the picture."}]
+    return [{"name": terms[0].title() if terms else a, "url": "https://apps.apple.com/us/app/x/id1", "by": "Test", "eyes": "mac", "pages": P} for a in (["x"] if terms else ["Rover", "Wag"])]
+EX.gather = _gather

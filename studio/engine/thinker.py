@@ -6,9 +6,11 @@ import json, os, re, threading, time
 import httpx, home
 CFG = home.inside("thinker.json", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "projects-test" if os.environ.get("DIZZY_FAKE") else "projects", f"thinker-{os.environ.get('DIZZY_PORT', '')}.json" if os.environ.get("DIZZY_FAKE") else "thinker.json"))
 # name, address, model, extra fields, seconds until the first sign of life. The order is measured (Dec 2026): a planning step of 5,000 characters, seconds until it was done:
-# Particle 20, Nemotron 30, OpenRouter's pool 27. Without a limit on the reasoning the same models think for 110 to 190 seconds before the first word. OVHcloud takes 1,000 characters without an account, too few for a plan.
+# Beam 16 (the best answers of all, 3 of 3), Glyph 70 (as good, slower), Particle 20 when it answers (often 429), Nemotron 65 with plainer ideas. Earlier: Particle 20, Nemotron 30, OpenRouter's pool 27. Without a limit on the reasoning the same models think for 110 to 190 seconds before the first word. OVHcloud takes 1,000 characters without an account, too few for a plan.
 KILO = "https://api.kilo.ai/api/gateway/chat/completions"; SHORT = {"reasoning": {"max_tokens": 1800}}
 SERVICES = [
+    ("Beam", KILO, "reflection/beam-contributor", {"reasoning": {"max_tokens": 2500}}, 25),
+    ("Glyph", KILO, "stealth/glyph-cluster", SHORT, 45),
     ("Particle 1", KILO, "particle-ai/particle-1:free", SHORT, 25),
     ("Nemotron 3.5 Super", KILO, "nvidia/nemotron-3.5-super-vl:free", SHORT, 30),
     ("OpenRouter's free models", KILO, "openrouter/free", SHORT, 30),
@@ -18,9 +20,13 @@ SERVICES = [
 rest = {}   # service -> time until which it is left alone after a refusal
 def config():
     try: on = bool(json.load(open(CFG)).get("on", True))
-    except Exception: on = not home.HOME   # in the Mac app it starts switched off: an idea leaves the computer only after the person says so
-    return {"on": on, "services": ["Kilo", "OpenRouter", "Pollinations"]}
-def switch(on): os.makedirs(os.path.dirname(CFG), exist_ok=True); json.dump({"on": bool(on)}, open(CFG, "w")); return config()
+    except Exception: on = not home.HOME or os.path.exists(os.path.join(home.HOME, "terms.json"))   # in the app an idea leaves the computer only after the person has read and accepted the welcome page, which says so
+    try: look = json.load(open(CFG)).get("look", True) is not False
+    except Exception: look = True
+    return {"on": on, "look": look, "services": ["Kilo", "OpenRouter", "Pollinations"]}
+def switch(on=None, look=None):
+    """The two switches: thinking online, and looking at similar apps."""
+    c = config(); os.makedirs(os.path.dirname(CFG), exist_ok=True); json.dump({"on": c["on"] if on is None else bool(on), "look": c["look"] if look is None else bool(look)}, open(CFG, "w")); return config()
 
 class Gone(Exception): """This service does not answer now: take the next one."""
 def one(service, messages, max_tokens, on, stop, limit):
@@ -68,10 +74,12 @@ def services():
 def ask(system, user, max_tokens=9000, on=None, stop=None, good=None, limit=100, tried=None):
     """The first service with a usable answer -> (what good() made of it, name of the service). (None, None) without one. on(text, reasoning, service) while it writes."""
     if not config()["on"]: return None, None
+    end = time.time() + limit * 1.2   # for all services together: on a day when they are busy, this Mac goes on instead of asking one after the other
     for s in services():
-        if time.time() < rest.get(s[0], 0): continue
+        left = min(limit, end - time.time())
+        if time.time() < rest.get(s[0], 0) or left < min(12, limit * .5): continue
         try:
-            t = one(s, [{"role": "system", "content": system}, {"role": "user", "content": user}], max_tokens, on, stop, limit)
+            t = one(s, [{"role": "system", "content": system}, {"role": "user", "content": user}], max_tokens, on, stop, left)
             if t is None: return None, None
             v = good(t) if good else t
             if v: return v, s[0]

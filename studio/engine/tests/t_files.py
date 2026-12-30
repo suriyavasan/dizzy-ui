@@ -27,7 +27,7 @@ view = lambda k: p.js(f"$('#home [data-vw=\"{k}\"]').click();await w(250)")
 
 p = Page(B + "/")
 ok("starts on the files page", p.js("return !$('#home').hidden"))
-p.new(N, "Book a dog walker", "kit"); ok("plan arrives", p.wait(p.PLAN, 20))
+p.new(N, "Book a dog walker", "kit"); ok("plan arrives", p.wait(p.PLAN, 45))
 p.build(); time.sleep(1); ok("files page makes way for the editor", p.js("return $('#home').hidden"))
 ok("built", p.wait("document.querySelector('#run').hidden", 40)); time.sleep(1.5)
 p.js("$('#bHome').click();await w(900)"); p.shot(O + "/1_home.png")

@@ -102,7 +102,7 @@ function restyle(html,S){const w=document.createElement('template');w.innerHTML=
 
 /* ---- the data of what is on the phone. Every change is made in the data and drawn again, so nothing has to be guessed from the page ---- */
 const inside=root=>[...root.querySelectorAll('[data-c]')].filter(e=>e.parentElement.closest('[data-c]')===(root.dataset.c?root:null));
-function read(root){let p;try{p=JSON.parse(root.dataset.p)}catch{p={c:root.dataset.c}}const L=inside(root);if(L.length)p.items=L.map(read);return p}
+function read(root){let p;try{p=JSON.parse(root.dataset.p)}catch{p={c:root.dataset.c}}const was=D[p.c]?.was;if(was&&root.dataset.w===undefined)was(p);const L=inside(root);if(L.length)p.items=L.map(read);return p}
 // all components of a screen, from top to bottom
 const list=m=>[...m.querySelectorAll('[data-c]')].filter(e=>!e.parentElement.closest('[data-c]')).map(read);
 /* draw one component again in place of the old one; elements that stay keep their number, so notes and links still point at them */

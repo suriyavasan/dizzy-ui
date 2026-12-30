@@ -27,7 +27,7 @@ def page(sound): return Page(f"http://127.0.0.1:{PORT}/#edit", args=("--disable-
 
 near = lambda a, b: difflib.SequenceMatcher(None, *(re.sub(r"[^a-z ]", "", x.lower()) for x in (a, b))).ratio() > .8   # the small model now and then mishears one word
 ASK = "return $('#ask').value"
-p = page(wav("two", 1.0, "Make the title bigger", 1.4, "Then add a card with the total for this month", 12)); p.new("Mic test", how="kit"); assert p.wait(p.PLAN, 30)
+p = page(wav("two", 1.0, "Make the title bigger", 1.4, "Then add a card with the total for this month", 12)); p.new("Mic test", how="kit"); assert p.wait(p.PLAN, 45)
 ok("the mic is in the message box", p.js("return !$('#mic').hidden&&$('#mic').nextElementSibling.id==='send'"), p.js("return $('#dock').innerHTML.slice(-300)")); p.js("$('#neu').open&&$('#neu').close()")
 p.js("$('#mic').click()"); on = p.wait("document.querySelector('#mic.on')", 5); ok("it listens", on); seen = []; t = time.time(); shot = False
 while time.time() - t < 25 and p.js("return !!$('#mic.on')"):

@@ -19,31 +19,42 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .bar{height:14px;border-radius:7px;background:var(--blush);margin-top:28px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;border-radius:7px;background:var(--ink);transform:translateX(-100%);transition:transform .4s linear}
 .num{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;margin-top:10px;color:var(--ink)}
+.wide{grid-template-columns:minmax(0,220px) minmax(0,620px);gap:44px}
+.wide h1{font-size:38px}.wide p{margin-top:10px}
+iframe{display:block;width:100%;height:min(300px,calc(100vh - 380px));min-height:150px;border:0;border-radius:14px;background:#fff8f3;margin-top:18px}
+.yes{display:flex;gap:12px;align-items:center;margin-top:18px;font-weight:500}
+.yes input{appearance:none;width:24px;height:24px;flex:none;border:2px solid var(--ink);border-radius:7px;background:var(--blush);display:grid;place-items:center}
+.yes input:checked{background:var(--ink)}.yes input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.yes input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button.main[disabled]{opacity:.38}
 [hidden]{display:none!important}
 @media(max-height:560px){img{max-width:200px}}
 </style></head><body>
 <main hidden><img alt="" src="dizzy-cheer.webp"><div>
   <h1 id="t"></h1><p id="p" role="status"></p><p id="q" hidden></p>
   <div id="load" hidden><div class="bar" id="bar" role="progressbar" aria-label="Download" aria-valuemin="0" aria-valuemax="100"><i id="i"></i></div><div class="num"><span id="n"></span><span id="l"></span></div></div>
-  <div class="go"><button class="main" id="b" hidden></button><button id="c" hidden>Show the log</button></div>
+  <div id="terms" hidden><iframe id="tf" title="Terms and privacy" tabindex="0"></iframe><label class="yes"><input type="checkbox" id="y">I have read the terms and privacy notes, and I accept them</label></div>
+  <div class="go"><button class="main" id="b" hidden></button><button id="c" hidden>Show the log</button><button id="d" hidden>Quit</button></div>
 </div></main>
 <script>
 const $=i=>document.getElementById(i),gb=n=>(n/1e9).toFixed(1),say=m=>app.say(m);
-const view=(t,p,{q='',b='',ask='',log=false,load=false}={})=>{document.querySelector('main').hidden=false;$('t').textContent=t;$('p').textContent=p;$('q').textContent=q;$('q').hidden=!q;$('b').textContent=b;$('b').hidden=!b;$('b').onclick=()=>say(ask);$('c').hidden=!log;$('load').hidden=!load};
-$('c').onclick=()=>say('log');
+const view=(t,p,{q='',b='',ask='',log=false,load=false,terms=false}={})=>{const M=document.querySelector('main');M.hidden=false;M.className=terms?'wide':'';$('terms').hidden=!terms;$('d').hidden=!terms;$('b').disabled=terms&&!$('y').checked;if(terms&&!$('tf').src)$('tf').src='terms.html';$('t').textContent=t;$('p').textContent=p;$('q').textContent=q;$('q').hidden=!q;$('b').textContent=b;$('b').hidden=!b;$('b').onclick=()=>say(ask);$('c').hidden=!log;$('load').hidden=!load};
+$('c').onclick=()=>say('log');$('d').onclick=()=>say('quit');$('y').onchange=()=>$('b').disabled=!$('y').checked;
 let from=null,rate=0,late;
 function show(state,words,info){clearTimeout(late);from=null;rate=0;
   if(state==='wait')late=setTimeout(()=>view('One moment',''),900);
+  if(state==='hello')view(info.old?'Dizzy has new terms':'Welcome to Dizzy Studio',info.old?'Please read them once and say yes. Your projects are safe, and nothing else changes.':'Describe an app, and Dizzy designs its screens with you, on this Mac. Two minutes of reading first:',{terms:true,b:'Agree and continue',ask:'agree'});
+  if(state==='part')view('One small part is new','Dizzy now brings its own drawing program, about 100 MB. This happens once.',{load:true});
   if(state==='ask')view(info.began?'Carry on with the download?':'First, Dizzy needs its brain',
     info.began?`${gb(info.need)} GB are left. It goes on from where it stopped.`:`The model is ${gb(info.need)} GB and comes from ollama.com. You need it once, and you do not need Ollama. After that Dizzy draws on this Mac, also without internet.`,
     {q:info.memory<15e9?'This Mac has less than 16 GB of memory. Dizzy may be slow here, or may not start.':'',b:info.began?'Carry on':'Download the model',ask:'get'});
-  if(state==='get'){view('Getting Dizzy ready','You can use your Mac meanwhile. If you close this window, the download goes on next time.',{load:true});$('i').style.transform='translateX(-100%)';$('n').textContent='Starting';$('l').textContent=''}
+  if(state==='get'||state==='part'){if(state==='get')view('Getting Dizzy ready','You can use your Mac meanwhile. If you close this window, the download goes on next time.',{load:true});$('i').style.transform='translateX(-100%)';$('n').textContent='Starting';$('l').textContent=''}
   if(state==='start')late=setTimeout(()=>view('Opening the studio',''),700);
   if(state==='wrong')view('That did not work',words,{b:'Try again',ask:'again',log:/engine/i.test(words)});
 }
 function progress(d){
   if(d.wait){$('l').textContent='Waiting for the internet';from=null;return}
-  if(!d.total)return;const now=performance.now()/1000,k=d.done/d.total;$('i').style.transform=`translateX(${(k-1)*100}%)`;$('bar').setAttribute('aria-valuenow',Math.round(k*100));$('n').textContent=`${gb(d.done)} of ${gb(d.total)} GB`;
+  if(!d.total)return;const now=performance.now()/1000,k=d.done/d.total;$('i').style.transform=`translateX(${(k-1)*100}%)`;$('bar').setAttribute('aria-valuenow',Math.round(k*100));$('n').textContent=d.total<1e9?`${Math.round(d.done/1e6)} of ${Math.round(d.total/1e6)} MB`:`${gb(d.done)} of ${gb(d.total)} GB`;
   if(!from||d.done<from.done){from={at:now,done:d.done};return}
   if(now-from.at<3)return;const r=(d.done-from.done)/(now-from.at);from={at:now,done:d.done};rate=rate?rate*.8+r*.2:r;
   const m=(d.total-d.done)/rate/60;$('l').textContent=!isFinite(m)?'':m<1?'Less than a minute left':m<90?`About ${Math.round(m)} min left`:`About ${Math.round(m/60)} hours left`;

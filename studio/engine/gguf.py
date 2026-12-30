@@ -49,6 +49,7 @@ class LLM(M.LLM):
         try: c.request(how, path, json.dumps(body) if body is not None else None, {"Content-Type": "application/json", "Authorization": "Bearer " + self.key}); r = c.getresponse(); return r.status, json.loads(r.read() or b"null")
         finally: c.close()
     def ids(self, text): return self._ask("POST", "/tokenize", {"content": text, "add_special": False, "parse_special": True})[1]["tokens"] if text else []
+    pages = {}   # what was read for the page that is being filled
     def session(self, system, user, role=None, prefill="", keep=None): self.ready(); return Session(self, system, user, role, prefill, keep)
     # ---- pictures
     def look(self, system, user, images, role="critic", max_tokens=900):
@@ -63,15 +64,24 @@ class LLM(M.LLM):
 class Session:
     def __init__(self, l, system, user, role, prefill, keep=None):
         self.l = l; self.role = role; self.text = ""; self.n = 0; self.done = False; p = chat(system, user); self.tokens = []
-        if keep: k = p.index("<|im_end|>\n<|im_start|>user"); self._keep(p[:k], keep); p = p[k:]
+        if keep: k = p.index("<|im_end|>\n<|im_start|>user"); page = keep == "page"; page and self._have(p, "page") or self._keep(p[:k], "kit" if page else keep, p[k:] if page else ""); p = "" if page else p[k:]
         self.tokens += l.ids(p); self.push(prefill)
-    def _keep(self, head, name):
-        l = self.l; self.tokens = l.ids(head); f = f"{name}-{hashlib.sha256((head + os.path.basename(MODEL) + str(CTX)).encode()).hexdigest()[:20]}"
-        if os.path.exists(os.path.join(l.states, f)) and l._ask("POST", "/slots/0?action=restore", {"filename": f})[0] == 200: os.utime(os.path.join(l.states, f)); return
-        code, r = l._ask("POST", "/completion", {**SAMPLE, "prompt": self.tokens, "n_predict": 0})
+    def _file(self, head, name): return f"{name}-{hashlib.sha256((head + os.path.basename(MODEL) + str(CTX)).encode()).hexdigest()[:20]}"
+    def _have(self, head, name):
+        """Everything up to the answer was read for the part before: go on from there."""
+        l = self.l; f = self._file(head, name); T = l.pages.get(f)
+        if T and os.path.exists(os.path.join(l.states, f)) and l._ask("POST", "/slots/0?action=restore", {"filename": f})[0] == 200: self.tokens = list(T); return True
+    def _keep(self, head, name, rest=""):
+        """`rest`: a page is filled in many short answers to the same question, so the question is kept too."""
+        l = self.l; self.tokens = l.ids(head); f = self._file(head, name)
+        if os.path.exists(os.path.join(l.states, f)) and l._ask("POST", "/slots/0?action=restore", {"filename": f})[0] == 200: os.utime(os.path.join(l.states, f))
+        else: self._save(f, name)
+        if rest: self.tokens += l.ids(rest); f = self._file(head + rest, "page"); self._save(f, "page"); l.pages = {f: list(self.tokens)}
+    def _save(self, f, name):
+        l = self.l; code, r = l._ask("POST", "/completion", {**SAMPLE, "prompt": self.tokens, "n_predict": 0})
         if code == 200 and l._ask("POST", "/slots/0?action=save", {"filename": f})[0] == 200:   # one per kind is enough; the talk of the agent grows and gets a few
             old = sorted((x for x in os.listdir(l.states) if x.startswith(name + "-") and x != f), key=lambda x: -os.path.getmtime(os.path.join(l.states, x)))
-            for x in old[2:]: os.unlink(os.path.join(l.states, x))
+            for x in old[0 if name == "page" else 2:]: os.unlink(os.path.join(l.states, x))
     def push(self, text):
         """Force text into the answer."""
         if text: self.tokens += self.l.ids(text); self.text += text

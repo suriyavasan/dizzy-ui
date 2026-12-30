@@ -1,16 +1,16 @@
 """Dizzy Studio on this Mac:  ~/dizzy-ai-eval/.venv/bin/python studio/engine/server.py   then open http://127.0.0.1:8787
 Answers this computer only. Nothing is sent anywhere unless the online helper is switched on."""
-import signal, asyncio, base64, errno, json, os, random, re, shutil, sys, time
+import signal, asyncio, base64, errno, json, os, random, re, shutil, sys, time, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-import home, pc, online, pics, reader, sources, speech, thinker, orchestrator as O
+import home, pc, online, pics, reader, sources, speech, thinker, skillset, orchestrator as O, nav as NV
 from browser import TAILWIND
 HERE = os.path.dirname(os.path.abspath(__file__)); PROJ = home.PROJECTS; PORT = int(os.environ.get("DIZZY_PORT", 8787)); os.makedirs(PROJ, exist_ok=True)
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None); S = __import__("fake").Studio() if os.environ.get("DIZZY_FAKE") else O.Studio(); BOOT = str(int(time.time())); EAR = speech.Speech()
-KINDS = {"plan", "screen", "subflow", "edit", "review", "versions", "states", "walk", "style", "hand", "next", "picture", "real", "part", "read", "idea", "replan", "compact", "newpart", "questions", "design"}; PID = re.compile(r"^[a-z0-9-]{3,60}$")
+KINDS = {"plan", "screen", "subflow", "edit", "review", "better", "versions", "states", "walk", "style", "hand", "next", "picture", "real", "part", "read", "idea", "replan", "compact", "newpart", "questions", "design", "made", "examples"}; PID = re.compile(r"^[a-z0-9-]{3,60}$")
 
 @app.middleware("http")
 async def only_here(req: Request, nxt):
@@ -191,6 +191,7 @@ async def file_delete(pid: str, req: Request):
     shutil.rmtree(p); return {"ok": True}
 # ---- pictures
 folder = lambda pid: os.path.join(PROJ, pid, "pic")
+S.folder = folder
 @app.get("/api/pic/{pid}/{name}")
 def pic(pid: str, name: str):
     f = os.path.join(folder(pid), name)
@@ -251,6 +252,17 @@ async def source_link(req: Request):
         if r.get("note"): raise sources.Bad("This page shows almost no text without a browser or a sign-in. Paste its text, or add a screenshot.")
         return sources.text(r["title"], r["title"] + "\n" + r["text"] + ("\nColours of the page: " + ", ".join(r["colours"]) if r.get("colours") else ""), **more)
     except (reader.Bad, sources.Bad, OSError) as e: return JSONResponse({"error": str(e)}, 400)
+@app.post("/api/nav")
+async def navigation(req: Request):
+    """The bar at the bottom, new on all pages that were drawn freely: another page in it, another name, another look."""
+    d = await req.json()
+    try: return await asyncio.to_thread(NV.make, S, d["brand"], d["tabs"][:7], d.get("kind"), d["pages"][:80])
+    except Exception as e: traceback.print_exc(); return JSONResponse({"error": str(e)[:200]}, 500)
+@app.post("/api/heal")
+async def heal(req: Request):
+    """Icons, photos and maps that an older version left as names."""
+    from drawn import named
+    d = await req.json(); return {"pages": [{"id": p["id"], "html": S.photos_in(named(p["html"]), d["brand"])} for p in d["pages"][:80]]}
 @app.post("/api/look")
 async def look_up(req: Request):
     try: return {"list": await asyncio.to_thread(reader.look, str((await req.json()).get("q", "")))}
@@ -277,7 +289,14 @@ async def set_online(req: Request):
     try: return online.save(d.get("on"), str(d.get("url", "")), str(d.get("model", "")), d.get("key") or None)
     except Exception as e: return JSONResponse({"error": str(e)[:200]}, 400)
 @app.post("/api/thinker")
-async def set_thinker(req: Request): return thinker.switch(bool((await req.json()).get("on")))
+async def set_thinker(req: Request): d = await req.json(); return thinker.switch(d.get("on"), d.get("look"))
+@app.get("/api/skills")
+def skills(): return {"list": skillset.all()}
+@app.post("/api/skills")
+async def set_skills(req: Request):
+    d = await req.json()
+    try: return {"list": skillset.add(d["text"], str(d.get("name", ""))) if d.get("text") else skillset.drop(d["drop"]) if d.get("drop") else skillset.switch(str(d["id"]), bool(d.get("on")))}
+    except Exception as e: return JSONResponse({"error": str(e)[:200]}, 400)
 @app.post("/api/brief")
 async def brief(req: Request):
     d = await req.json()

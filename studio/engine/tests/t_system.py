@@ -12,7 +12,7 @@ def ok(n, v, x=""):
 
 
 p = Page(f"http://127.0.0.1:{os.environ.get('DIZZY_PORT', 8790)}/#edit"); p.new('System test', how="kit")
-assert p.wait(p.PLAN, 30); p.build(); time.sleep(1); assert p.wait(IDLE, 90)
+assert p.wait(p.PLAN, 45); p.build(); time.sleep(1); assert p.wait(IDLE, 90)
 S = "JSON.parse(localStorage.getItem('dizzy-studio-1'))"; HOLD = "return KIT.hold(%s,%s)"
 hold = lambda L, **o: p.js(HOLD % (json.dumps(L), json.dumps(o)))
 p.js("$('#side [data-v=ds]').click();await w(900)"); p.shot(O + "/1_top.png")

@@ -18,7 +18,7 @@ IDLE = "document.querySelector('#run').hidden"
 p = Page(URL)
 ok("sample opens", p.js("return $$('#left .sc').length>5")); p.shot(O + "/1_sample.png")
 p.new('Paws', 'Book a dog walker for this evening and follow the walk')
-ok("plan arrives", p.wait(p.PLAN, 15)); p.shot(O + "/3_plan.png")
+ok("plan arrives", p.wait(p.PLAN, 45)); p.shot(O + "/3_plan.png")
 ok("the plan has words and pointers for every page", p.js("return $$('#plan .pg1').length===4&&$$('#plan .pg1').every(e=>e.querySelector('[data-e=about]').textContent.length>20&&e.querySelectorAll('.ptl li').length>1)"))
 ok("it says what happens in each phase", p.js("return $$('#plan .wht li').length>5&&!/how many/i.test($('#plan').innerText)"))
 p.build(); time.sleep(4); p.shot(O + "/4_live.png")

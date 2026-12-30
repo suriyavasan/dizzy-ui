@@ -1,6 +1,6 @@
 """Uses the installed app on Windows the way a person does, with the real model:  python check.py <folder for pictures>   Needs: pip install websockets
 Made for a fresh machine (GitHub's): it installs nothing, but it writes into the app's own folder and stops the app."""
-import asyncio, base64, json, os, subprocess, sys, tempfile, time, urllib.request, zipfile
+import asyncio, base64, json, os, re, subprocess, sys, tempfile, time, urllib.request, zipfile
 import websockets
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True); APP = os.path.join(os.environ["LOCALAPPDATA"], "Programs", "Dizzy Studio"); HOME = os.path.join(os.environ["LOCALAPPDATA"], "Dizzy Studio"); EXE = os.path.join(APP, "Dizzy Studio.exe"); bad = []
 def ok(what, good, more=""): print("ok  " if good else "FAIL", what, str(more)[:400], flush=True); good or bad.append(what)
@@ -54,7 +54,10 @@ except OSError: print("lock", True)
 r = subprocess.run([PY, "-B", "-s", "-X", "utf8", part], capture_output=True, text=True, encoding="utf-8", env={**os.environ, "DIZZY_HOME": T}); subprocess.run(["cmdkey", "/delete:Dizzy check"], capture_output=True)
 for n in ("memory", "key", "word", "rtf", "pdf", "lock"): ok("part: " + n, f"{n} True" in r.stdout, "" if f"{n} True" in r.stdout else r.stdout + r.stderr[-600:])
 
-a = App(); ok("first page asks for the model", a.wait("$('#b')&&!$('#b').hidden&&/model/.test($('#b').textContent)", 60), a.js("return $('main').innerText")); ok("it says PC", a.js("return !/\\bMac\\b/.test(document.body.innerText)")); time.sleep(1); a.shot("1-first-start")
+a = App(); ok("the welcome page comes first, with the terms", a.wait("$('#y')&&$('#y').offsetWidth&&!$('#terms').hidden", 60), a.js("return $('main').innerText")); time.sleep(1); a.shot("0-welcome")
+ok("nothing goes on without a yes", a.js("return $('#b').disabled") is True); t = open(os.path.join(APP, "resources", "setup", "terms.html"), encoding="utf-8").read(); ok("the terms say PC", "this PC" in t and " Mac" not in t)
+a.js("$('#y').click();await w(200);$('#b').click()"); ok("the yes is kept", a.wait("$('#terms').hidden", 20) and json.load(open(os.path.join(HOME, "terms.json"), encoding="utf-8")).get("version"))
+ok("then it asks for the model", a.wait("$('#b')&&!$('#b').hidden&&/model/.test($('#b').textContent)", 60), a.js("return $('main').innerText")); ok("it says PC", a.js("return !/\\bMac\\b/.test(document.body.innerText)")); time.sleep(1); a.shot("1-first-start")
 a.js("$('#b').click()"); time.sleep(8); a.shot("2-download"); t0 = time.time()
 while time.time() - t0 < 2400:
     u = json.load(urllib.request.urlopen("http://127.0.0.1:9333/json"))
@@ -65,10 +68,18 @@ while time.time() - t0 < 2400:
 ok("the studio opens by itself after the download", a.wait("location.port&&typeof DizzyAgent==='object'&&$$('#home article').length", 60), f"{time.time() - t0:.0f} s"); time.sleep(3); a.shot("3-start-page")
 ok("five examples", a.js("return $$('#home article').length") == 5, a.js("return $$('#home article').map(e=>e.innerText.split('\\n')[0]).join()"))
 def show(n): a.js("if($('#home').hidden){DizzyFiles.open();await w(1500)}" + f"$$('#home article').find(e=>e.innerText.includes({json.dumps(n)})).querySelector('[data-op]').click();await w(2500)")
+a.js("DizzyStart.open();await w(700)"); ok("a new app: a slider from clean to crowded and no boxes to tick", a.js("return $$('#nB input[type=checkbox]').length===0&&$('#nMr').max==='5'") is True); a.shot("3-new-app"); a.js("$('#nx1').click();await w(300)")
 show("Table Nine"); a.shot("4-example"); ok("shortcuts say Ctrl", "Ctrl" in str(a.js("return $('#bUndo').title")), a.js("return $('#bUndo').title"))
 a.js("$$('button').find(b=>b.innerText.trim()==='Play').click();await w(2500)"); a.shot("5-play"); a.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));$$('button').find(b=>/^Close/.test(b.innerText.trim()))?.click();await w(800)")
+a.js("const b=$$('#left .sc')[0];if(b){const r=b.getBoundingClientRect();b.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+40,clientY:r.top+20}))}await w(300)"); m = a.js("return $$('.mnu button').map(b=>b.textContent.trim())") or []; a.shot("5-menu")
+ok("a right click on a screen has it all, with Windows keys", all(any(x.startswith(w) for x in m) for w in ("Add a screen after", "Duplicate", "Rename", "Move down", "Delete")) and not re.search("[⌘⌥⇧⌃]", " ".join(m)) and "Ctrl" in " ".join(m), m)
+n = a.js("return $$('#left .sc').map(e=>e.innerText.trim())"); a.js("$$('.mnu button').find(b=>b.textContent.trim().startsWith('Move down'))?.click();await w(600)"); n2 = a.js("return $$('#left .sc').map(e=>e.innerText.trim())"); ok("a screen moves down", n and n2 and n2 != n, [n, n2]); a.js("$('#bUndo').click();await w(600)")
 r = a.ask("Change Osteria Lume to Casa Lume", 60); ok("exact words are changed", a.js("return R().textContent.includes('Casa Lume')"), r)
-show("Stride"); before = a.js("return R().querySelector('.m').innerHTML"); r = a.ask("Add a short tip about warming up", 3600); ok("the real model changes a screen", "| done |" in r and a.js("return R().querySelector('.m').innerHTML") != before, r); time.sleep(2); a.shot("6-model-edit")
+show("Stride"); ok("the phone has its status bar", a.js("return $('.vp .stb').textContent.includes('9:41')&&getComputedStyle($('.vp .host')).isolation==='isolate'") is True)
+r = a.js("const r=R().querySelector('.m [data-c=stats]').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]"); [a.cdp("Input.dispatchMouseEvent", type=t, x=r[0], y=r[1], button="left", clickCount=1) for t in ("mousePressed", "mouseReleased")]; time.sleep(.8)
+ok("a selected part can be customised at the side and in the box", a.js("return $('#right h4').textContent.startsWith('Customise it')&&!!$('[data-alone]')&&$$('#bxo .op').length>3") is True, a.js("return $('#right').innerText.slice(0,200)")); a.shot("6-customise")
+k = a.js("return DizzyAgent.list.length"); a.js("$('[data-alone]').click();await w(600)"); a.wait(f"DizzyAgent.list.length>{k}&&!DizzyAgent.running", 2400); time.sleep(1); ok("the real model draws the part only for this app", a.js("return [...R().querySelectorAll('.m [data-c^=own-]')].some(e=>e.innerText.includes('5:38'))") is True, a.js("return JSON.stringify(DizzyAgent.list.at(-1)).slice(0,300)")); a.shot("7-only-for-this-app")
+before = a.js("return R().querySelector('.m').innerHTML"); r = a.ask("Add a short tip about warming up", 3600); ok("the real model changes a screen", "| done |" in r and a.js("return R().querySelector('.m').innerHTML") != before, r); time.sleep(2); a.shot("6-model-edit")
 ok("the model runs from inside the app", "llama-server.exe" in " ".join(running()), running()); ok("no errors on the page", not a.errors, a.errors[:3]); ok("projects are kept", os.path.exists(os.path.join(HOME, "projects", "example-stride", "project.json")))
 print(open(os.path.join(HOME, "model.log"), encoding="utf-8", errors="replace").read()[:1500])
 

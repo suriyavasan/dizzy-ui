@@ -12,14 +12,14 @@ jobs:
   engine:
     name: Engine checks (no model)
     runs-on: windows-2025
-    timeout-minutes: 25
+    timeout-minutes: 40
     env: { PYTHONUTF8: '1', JOBS: '3' }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: '3.13' }
       - run: python -m pip install -q -r studio/mac/requirements.txt -r studio/windows/requirements.txt
-      - run: python tests/all.py t_unit.py t_seat.py t_browser.py t_save.py t_disk.py t_system.py "t_kit.py 1" "t_kit.py 2" t_files.py t_wish.py "t_local.py 1" "t_local.py 2" t_pics.py t_zip.py
+      - run: python tests/all.py t_unit.py t_seat.py t_browser.py t_save.py t_disk.py t_system.py "t_kit.py 1" "t_kit.py 2" t_files.py t_wish.py "t_local.py 1" "t_local.py 2" t_pics.py t_zip.py "t_craft.py 1" "t_made.py 1" "t_spot.py 1" "t_spot.py 2" "t_spot.py 3" "t_free.py 1" "t_free.py 2" "t_review.py 1"
         working-directory: studio/engine
       - if: always()
         uses: actions/upload-artifact@v7

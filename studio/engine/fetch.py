@@ -19,11 +19,13 @@ def card():
     try: c = json.load(open(CARD))
     except (OSError, ValueError): return None
     return c if all(size(os.path.join(DIR, f["name"])) == f["size"] for f in c) and {"dizzy.gguf", "eyes.gguf"} <= {f["name"] for f in c} else None
-def viewer(): return os.path.exists(home.chrome())
+def viewer():
+    """Is the program that draws and measures here? On a Mac it has to be the app's own: an installed Chrome starts its updater, and macOS then warns that Dizzy Studio wanted to change other apps."""
+    p = home.chrome(); return os.path.exists(p) and (pc.WIN or p == os.environ.get("DIZZY_CHROME") or p.startswith(os.path.join(home.HOME or "?", "browser")))
 def stores(): return [os.path.join(p, "blobs") for p in (os.environ.get("OLLAMA_MODELS"), os.path.expanduser("~/.ollama/models")) if p]
 def check():
     m = card() is not None; v = viewer(); part = sum(size(os.path.join(DIR, n + e)) for n in KEEP.values() for e in ("", ".part"))
-    return {"ready": m and v, "need": (0 if m else max(0, SIZE - part)) + (0 if v else VIEW["size"]), "began": bool(part) and not m, "browser": v, "free": shutil.disk_usage(home.HOME).free, "memory": pc.memory()}
+    return {"ready": m and v, "need": (0 if m else max(0, SIZE - part)) + (0 if v else VIEW["size"]), "began": bool(part) and not m, "browser": v, "part": m and not v, "other": os.path.exists(home.chrome()), "free": shutil.disk_usage(home.HOME).free, "memory": pc.memory()}
 
 def hashed(p, tell):
     h = hashlib.sha256(); n = 0

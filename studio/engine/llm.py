@@ -93,11 +93,14 @@ class LLM:
         with self.lock:
             s = self.session(system, user, role, prefill, keep); tap = self.tap; t0 = time.time()
             s.run(max_tokens, temp, until, (lambda x: (on and on(x), tap(x, False, 0, role))) if tap else on); tap and tap(s.text, True, time.time() - t0, role); return s.text
-    def json(self, system, user, role=None, max_tokens=1000, prefill="{", temp=0.0, on=None, keep=None):
+    def json(self, system, user, role=None, max_tokens=1000, prefill="{", temp=0.0, on=None, keep=None, half=False):
         """Forced JSON object: starts at '{', stops when the braces balance; one retry with a little randomness."""
         for t in (temp, 0.5):
             raw = self.text(system, user, role, prefill, max_tokens, t, until=balanced_json, on=on, keep=keep); v = parse_json(raw)
             if v is not None: return v
+            if half:   # what is whole in a long answer with a wrong bracket counts; the caller asks for the rest
+                import agents as A
+                print("  half an answer:", raw[:160].replace("\n", " "), "…", raw[-160:].replace("\n", " "), flush=True); return A.mend(raw)
         return None
     # ---- pictures (critic)
     def look(self, system, user, images, role="critic", max_tokens=900):
@@ -129,6 +132,9 @@ class Session:
         """Read the unchanging beginning once, then start every later answer from a copy of that state."""
         l = self.l; have = l.kept.get(name)
         if name == "session": return self._grow(system, role, have)
+        if name == "page":   # the same question for every part of a page: kept as a whole
+            if not have or have[0] != self.pending: whole = list(self.pending); self._keep(system, role, "kit"); self._feed(self.pending, last=False); have = l.kept["page"] = (whole, copy.deepcopy(self.cache))
+            self.cache = copy.deepcopy(have[1]); self.pending = []; return
         if not have or have[0] != (system, role):
             a, b = (l.tok.encode(l.tok.apply_chat_template([{"role": "system", "content": system}, {"role": "user", "content": x}], tokenize=False, add_generation_prompt=True, enable_thinking=False), add_special_tokens=False) for x in ("App", "Zebra")); n = next(i for i, (x, y) in enumerate(zip(a, b)) if x != y)
             self._feed(self.pending[:n], last=False); have = l.kept[name] = ((system, role), n, self.pending[:n], copy.deepcopy(self.cache))
@@ -189,8 +195,8 @@ def balanced_json(s, start="{"):
 def parse_json(t):
     m = re.search(r"\{.*\}", t, re.S)
     if not m: return None
-    s = m.group(0)
-    for f in (s, re.sub(r",\s*([}\]])", r"\1", s)):
+    s = m.group(0); q = re.sub("[\u201c\u201d\u201e\u201f]", '"', s)   # an answer in curly quotes is an answer too
+    for f in (s, re.sub(r",\s*([}\]])", r"\1", s), q, re.sub(r",\s*([}\]])", r"\1", q)):
         try: return json.loads(f)
         except Exception: pass
     return None

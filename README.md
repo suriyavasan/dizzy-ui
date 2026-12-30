@@ -7,8 +7,8 @@ Plan an app, get its screens, change them in words or by hand, tap through them 
 
 | | Download | Needs |
 |---|---|---|
-| **Mac** | [Dizzy-Studio-1.0.0-alpha-mac.dmg](https://github.com/suriyavasan/dizzy-ui/releases/download/v1.0.0-alpha/Dizzy-Studio-1.0.0-alpha-mac.dmg) | Apple chip, macOS 14 or newer |
-| **Windows** | [Dizzy-Studio-1.0.0-alpha-windows.exe](https://github.com/suriyavasan/dizzy-ui/releases/download/v1.0.0-alpha/Dizzy-Studio-1.0.0-alpha-windows.exe) | Windows 10 or 11, 64 bit. A graphics card with 8 GB makes it much faster |
+| **Mac** | [Dizzy-Studio-1.1.0-alpha-mac.dmg](https://github.com/suriyavasan/dizzy-ui/releases/download/v1.1.0-alpha/Dizzy-Studio-1.1.0-alpha-mac.dmg) | Apple chip, macOS 14 or newer |
+| **Windows** | [Dizzy-Studio-1.1.0-alpha-windows.exe](https://github.com/suriyavasan/dizzy-ui/releases/download/v1.1.0-alpha/Dizzy-Studio-1.1.0-alpha-windows.exe) | Windows 10 or 11, 64 bit. A graphics card with 8 GB makes it much faster |
 
 Both need 16 GB of memory and 9 GB of free space. The first start downloads the model from ollama.com (6.6 GB, once). Ollama itself is not needed.
 
@@ -16,7 +16,7 @@ The apps are not signed yet, so your computer asks once:
 - **Mac:** open the app, click Done, then System Settings, Privacy & Security, Open Anyway.
 - **Windows:** More info, then Run anyway.
 
-Tested on one Mac (M2 Pro, 16 GB) and on one of GitHub's Windows machines without a graphics card. On the Mac a change to a screen took about a minute. On the Windows machine the same change took five minutes once and more than 25 minutes another time, so a graphics card is worth having.
+Tested on one Mac (M2 Pro, 16 GB) and on one of GitHub's Windows machines without a graphics card. On the Mac a small change took 10 to 40 seconds and a new app with four or five screens 10 to 15 minutes. On the Windows machine one change took more than ten minutes, so a graphics card is worth having there.
 
 The code is in [`studio/`](studio): `engine` (Python), `prototype` (the page), `mac` and `windows` (how each app is built).
 

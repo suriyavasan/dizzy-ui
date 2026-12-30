@@ -132,7 +132,7 @@ def ask_screen(app, about, s, facts, tabs, screens, top, nxt="", near="", extra=
     if near: q += f"\nOpened from: {near}."
     if others: q += "\nScreens that exist, for \"to\": " + ", ".join(others) + "."
     if facts and not like: q += "\nFacts to use the same way on every screen: " + "; ".join(map(str, facts)) + "."
-    if not like: q += f"\nUsual components for such a screen: {pattern(s['name'], s.get('purpose'))}. Choose what fits this app best."
+    if not like and "as its main content. It is the first" not in extra: q += f"\nUsual components for such a screen: {pattern(s['name'], s.get('purpose'))}. Choose what fits this app best."
     q += extra_lines(" ".join(map(str, [s["name"], s.get("purpose") or "", *(s.get("shows") or []), s.get("main_action") or "", near])))
     if look: q += f"\nLook of the app: {look}."
     if rules: q += "\n" + rules.strip()
@@ -205,8 +205,9 @@ def tidy(L, s, tabs, top, nxt, tab_icon, next_ask=""):
         if "success" in kinds and body and name(body[0]) == "success": head = None if not top else head
     for i, d in enumerate(body):
         if name(d) == "hero" and d.get("v", "cover") == "cover" and not (head and head.get("v") == "overlay" and i == 0) and not (not head and i == 0): d["v"] = "card"
+        if name(d) == "card" and isinstance(d.get("items"), list) and d["items"] and not any(d.get(k) for k in ("title", "text", "img", "value", "badge")): d["c"] = "list"; d.pop("v", None)   # rows in a card that has no words of its own would be an empty box
         for x in d.get("items") if isinstance(d.get("items"), list) else []:
-            if isinstance(x, dict) and x.get("value") and norm(x.get("text")) == norm(x["value"]): x.pop("text")
+            if isinstance(x, dict) and x.get("value") and norm(x.get("text")) == norm(x["value"]): x.pop("text", None)
         if name(d) == "form" and isinstance(d.get("items"), list): d["items"] = [x for x in d["items"] if not isinstance(x, dict) or norm(TITLE(x))] or d["items"]
     bars = [d for d in foot if name(d) != "tab-bar"]
     # a floating button that says the same as the button at the bottom
@@ -270,6 +271,44 @@ def own_words(new, old=()):
         if isinstance(x, dict): return {k: f(v) for k, v in x.items() if not (isinstance(v, str) and v in SHOWN and v not in was and k in ("text", "badge", "hint"))}
         return [f(v) for v in x] if isinstance(x, list) else x
     return f(new)
+# ---- from clean to crowded: what the person set with the slider (brand.much, 1 to 5; 3 is the usual)
+MUCH = {1: ("very calm pages with a lot of empty space", 1, 2, 3), 2: ("calm pages", 2, 3, 4), 4: ("full pages that show a lot at once", 5, 7, 6), 5: ("very full pages, everything at a glance, like a tool for experts", 6, 9, 8)}
+def level(brand):
+    try: return max(1, min(5, int((brand or {}).get("much") or 3)))
+    except (TypeError, ValueError): return 3
+def much(brand):
+    m = MUCH.get(level(brand)); return f"\nThe person wants {m[0]}: {m[1]} to {m[2]} components in the content, not counting the bars, and " + (f"at most {m[3]} rows in a list. Leave out everything this page can do without." if level(brand) < 3 else f"{m[3] - 2} to {m[3]} rows in a list. Use compact components: small numbers next to each other, tables, chips, lists with a second line.") if m else ""
+BARS = ("nav-bar", "tab-bar", "button-bar", "button", "button-row", "chat-input", "fab", "sheet", "dialog")
+def lacks(L, brand):
+    """How many components a full page still needs."""
+    m = MUCH.get(level(brand)); body = [d for d in L or [] if name(d) not in BARS + ("heading", "divider", "spacer")]
+    return max(0, m[1] - len(body)) if m and level(brand) > 3 and body and not any(name(d) in BIG | {"chat", "player", "code-input", "form", "article"} for d in body) else 0
+def fuller(llm, q, L, n, on=None):
+    """A full page that came out half empty: the writer adds small components that the page does not have yet. They stand above the bars."""
+    have = {name(d) for d in L}; ask = q.replace("\nWrite the components now, one JSON object per line.", "") + "\n\nOn the page already:\n" + "\n".join(json.dumps({k: v for k, v in d.items() if k in ("c", "title", "text")}, ensure_ascii=False)[:160] for d in L) + f"\n\nIt is still too empty. Write {n} more compact components that say something new about this page: stats, chips, a table, a small chart, a list with a second line. No pictures, no bars, no buttons, nothing that is there already. One JSON object per line."
+    N = [d for d in own_words(read(llm.text(HOW + catalogue()[0] + EXAMPLES, ask, WRITER, '{"c":"', 700, .5, until=lambda t: t.count("\n") >= n + 1, keep="kit")), q) if isinstance(d, dict)]; out = []
+    for d in N:
+        if name(d) in have or name(d) in BARS or name(d) in BIG or name(d) in ("heading", "divider", "spacer", "text") or d.get("img") or not (d.get("items") or d.get("value") or d.get("title")): continue
+        have.add(name(d)); out.append(d)
+    at = len(L)
+    while at and name(L[at - 1]) in BARS and name(L[at - 1]) != "nav-bar": at -= 1
+    return L[:at] + out[:n] + L[at:]
+def press(L):
+    """A button says what it does, not how to press it: "Tap a path to see the tides" -> "See the tides"."""
+    def say(v):
+        t = TITLE(v); m = re.match(r"(?:tap|press|click|touch)\b.*?\bto\s+(\w.{3,})$", t, re.I) if len(t) > 22 else None
+        if not m: return v
+        t = m[1][:1].upper() + m[1][1:].rstrip("."); return {**v, "title": t} if isinstance(v, dict) else t
+    return [{**d, **{k: say(d[k]) for k in ("title", "button", "button2") if d.get(k) and (k != "title" or name(d) in ("button", "button-bar"))}} for d in L]
+def amount(L, brand):
+    """Clean pages stay clean, whatever the model wrote: what matters least goes."""
+    m = MUCH.get(level(brand))
+    if not L or not m or level(brand) > 3: return L
+    body = [d for d in L if name(d) not in BARS]; over = len(body) - m[2]
+    weak = ("divider", "spacer", "text", "chips", "banner", "promo", "stats", "quote", "note", "link", "carousel", "category-grid", "avatars", "heading"); order = sorted(range(1, len(body)), key=lambda i: (0 if name(body[i]) in weak else 1, -i)) if over > 0 else []
+    drop = {id(body[i]) for i in order[:max(0, over)]}; L = [d for d in L if id(d) not in drop]
+    while any(name(a) == "heading" and (n + 1 == len(L) or name(L[n + 1]) in ("tab-bar", "button-bar", "heading")) for n, a in enumerate(L)): L.pop(next(n for n, a in enumerate(L) if name(a) == "heading" and (n + 1 == len(L) or name(L[n + 1]) in ("tab-bar", "button-bar", "heading"))))
+    return [{**d, "items": d["items"][:m[3]]} if isinstance(d.get("items"), list) and re.search(r"^(list|table|timeline|agenda|own-)", name(d)) and len(d["items"]) > m[3] else d for d in L]
 def thin(L, zone=None): return sum(1 for d in L if name(d) not in ("nav-bar", "tab-bar", "button-bar", "divider", "spacer", "text", "heading", "button")) < 2 and not any(name(d) in BIG | {"chat", "player", "timer", "code-input", "quiz", "flash-card", "form", "article", "field", "switch-list", "choice-list", "search-bar", "stepper", "text-area", "date-picker"} for d in L)
 STOP = set("the a an and or of to for with in on at by from as is are be it its this that their your you user users people person page screen app see sees show shows open opens tap taps tapping can will what when where which then than each one two all new main button list text label title input field primary simple small large first last before after into out over more them they have has not no".split())
 stems = lambda t: {re.sub(r"(ing|ies|es|s|ed|y|e)$", "", w) for w in re.findall(r"[a-z]{4,}", str(t).lower()) if w not in STOP}
@@ -288,7 +327,7 @@ You now change an existing screen. Return only the lines that change:
 {"do":"replace","n":3,"c":"list","title":"Nearby","items":[...]} changes component 3. Write only the fields that change; the others stay. A list is written completely, with the items that stay. A field set to null is taken away. Another "c" turns it into that component
 {"do":"after","n":3,"c":"stats","items":[...]} adds a component after component 3 (n 0 adds it at the top)
 {"do":"remove","n":3} takes the whole component 3 out. Never use it for one thing in a component: set that field to null instead, as in {"do":"replace","n":3,"badge":null}
-Any component may also have "style" with one or more of: "tint" (a colour as #hex for this component only), "buttons" (how big its buttons are: "small" is low and only as wide as the words, "medium", or "full" for the whole width), "size" (0.8 to 1.4, only the size of the words), "pad" (space inside in pixels, always a number: 16 is normal, 8 is tight, 24 is airy), "radius" (pixels), "align" ("left" or "center"), "back" ("none", "surface", "soft", "brand", "dark"), as in {"do":"replace","n":2,"style":{"tint":"#2f7d4f","size":1.2}} or, for buttons that are too big, {"do":"replace","n":4,"style":{"buttons":"small"}}. Use it only when the request is about looks.
+Any component may also have "style" with one or more of: "tint" (a colour as #hex for this component only), "buttons" (how big its buttons are: "small" is low and only as wide as the words, "medium", or "full" for the whole width), "size" (0.8 to 1.4, only the size of the words), "pad" (space inside in pixels, always a number: 16 is normal, 8 is tight, 24 is airy), "gap" (space between its items in pixels: 12 is normal, 24 is airy), "radius" (pixels), "align" ("left" or "center"), "back" ("none", "surface", "soft", "brand", "dark"), as in {"do":"replace","n":2,"style":{"tint":"#2f7d4f","size":1.2}} or, for buttons that are too big, {"do":"replace","n":4,"style":{"buttons":"small"}}. Use it only when the request is about looks.
 Keep all words and numbers that the request does not mention. Never use words from the examples above."""
 SIZES = {"small": "small", "smaller": "small", "compact": "small", "tiny": "small", "mini": "small", "narrow": "small", "medium": "medium", "regular": "medium", "full": "full", "full width": "full", "wide": "full", "large": "full", "big": "full"}
 def buttons(d):
@@ -306,7 +345,7 @@ def sized(old, new):
     if not z or z == size_of(old) or same(old) != same(new) or off(old) != off(new): return ""
     B = buttons(new); return f"The button{'s' if len(B) > 1 else ''} {' and '.join(f'“{b[:40]}”' for b in B)} {'are' if len(B) > 1 else 'is'} now {SAID[z]}." if B else ""
 SAID = {"small": "small, only as wide as the words", "medium": "medium-sized", "full": "as wide as the part it is in"}
-WAYS = {"--primary": "colour", "--tz": "text size", "padding": "space inside", "border-radius": "corners", "text-align": "alignment", "background": "background", "--btn": "size of the buttons"}
+WAYS = {"--primary": "colour", "--tz": "text size", "padding": "space inside", "border-radius": "corners", "text-align": "alignment", "--lg": "space between the items", "background": "background", "--btn": "size of the buttons"}
 def fewer(old, new):
     """The rows that are gone, when that is all that changed in a list."""
     a, b = ([x for x in d.get("items") or []] for d in (old, new)); T = lambda L: [TITLE(x) for x in L]
@@ -328,7 +367,7 @@ def meant(d, old=None):
         if w: st.setdefault("buttons", w)
         d[k] = b
         if not b: d.pop(k)
-    for k in ("size", "tint", "radius", "pad", "buttons", "align"):
+    for k in ("size", "tint", "radius", "pad", "gap", "buttons", "align"):
         if d.get("do") == "replace" and k in d: st.setdefault(k, d.pop(k))
     for x in d["items"] if isinstance(d.get("items"), list) else []:   # a row has no look of its own: a colour meant for it colours the part
         s = x.pop("style", None) if isinstance(x, dict) else None
@@ -355,7 +394,7 @@ def ops(t, L, target=None):
             except Exception: pass
         if isinstance(d, dict) and isinstance(d.get("c"), dict): x = d.pop("c"); d = {**x, **d, "c": x.get("c") or x.get("component")}
         if isinstance(d, dict) and d.get("do") == "style":   # meant as a change of the look only
-            st = d.get("style") if isinstance(d.get("style"), dict) else {k: d[k] for k in ("tint", "buttons", "size", "pad", "radius", "align", "back") if k in d}
+            st = d.get("style") if isinstance(d.get("style"), dict) else {k: d[k] for k in ("tint", "buttons", "size", "pad", "gap", "radius", "align", "back") if k in d}
             if st: d = {"do": "replace", "n": d.get("n", target or 0), "style": st}
         if not isinstance(d, dict) or d.get("do") not in ("replace", "after", "remove"): continue
         try: n = int(d.get("n", target or 0))
@@ -412,6 +451,7 @@ def looks(st, old=""):
     if str(st.get("buttons", "")).lower() in SIZES: css["--btn"] = SIZES[str(st["buttons"]).lower()]
     if st.get("size"): css["--tz"] = f"{max(.8, min(1.4, C_num(st['size']))):g}"
     if st.get("pad") is not None: css["padding"] = px(st["pad"], 0, 48)
+    if st.get("gap") is not None: css["--lg"] = px(st["gap"], 0, 64)
     if st.get("radius") is not None: css["border-radius"] = px(st["radius"], 0, 48); css["--rc"] = css["border-radius"]
     if st.get("align") in ("left", "center"): css["text-align"] = st["align"]
     b = {"none": "transparent", "surface": "var(--surface)", "soft": "var(--soft)", "brand": "var(--primary)", "dark": "#15161a"}.get(str(st.get("back")))

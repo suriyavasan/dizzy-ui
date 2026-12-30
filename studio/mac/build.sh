@@ -3,7 +3,7 @@
 #                                                             build.sh app    only the app, no .dmg
 # Needs Xcode's command line tools and uv. Nothing is uploaded.
 set -euo pipefail
-VERSION=1.0.0; NUMBER=1
+VERSION=1.1.0; NUMBER=2
 ELECTRON=v45.8.2; ELECTRON_SHA=4b70082b29acbb746d1a0d4f20290ca7f988f2c07a29a2082b2b3b88bac79b1e
 LLAMA=b13722; LLAMA_SHA=40ba871e5613e1df7121c0504a08c8e582508b2f368bdb7fa99dc828b25f01c7
 HERE="$(cd "$(dirname "$0")" && pwd)"; STUDIO="$HERE/.."; ROOT="$HERE/../.."; OUT="${OUT:-$HERE/build}"; KIND="${1:-dmg}"
@@ -35,7 +35,7 @@ cp "$CACHE/llama/LICENSE" "$R/licences/llama.cpp.txt"
 
 echo "3 The studio"
 cd "$STUDIO/engine"; for f in *.py; do case "$f" in fake.py|build_icons.py|speech_*.py) ;; *) cp "$f" "$R/studio/engine/";; esac; done
-cp -R refs.json refs-LICENSE.txt js vendor "$R/studio/engine/"; cp -R "$STUDIO/prototype" "$R/studio/prototype"; mkdir "$R/studio/examples"; cp -R "$STUDIO/examples/projects" "$R/studio/examples/projects"; find "$R/studio" \( -name .DS_Store -o -name __pycache__ \) -prune -exec rm -rf {} +
+cp -R refs.json refs-LICENSE.txt js vendor skills drawn "$R/studio/engine/"; rm -rf "$R/studio/engine/drawn/__pycache__"; cp -R "$STUDIO/prototype" "$R/studio/prototype"; mkdir "$R/studio/examples"; cp -R "$STUDIO/examples/projects" "$R/studio/examples/projects"; find "$R/studio" \( -name .DS_Store -o -name __pycache__ \) -prune -exec rm -rf {} +
 sleep 1; touch "$R/studio/prototype/kit/catalogue.txt"   # newer than the parts, so nobody tries to write it again inside the app
 mkdir -p "$R/qwen-ui-test/bench" "$R/dataset/eval_local"; cp "$ROOT/dataset/eval_local/ui_audit.py" "$R/dataset/eval_local/"
 python3 -c 'import json,sys; json.dump({"system": json.load(open(sys.argv[1]))["system"]}, open(sys.argv[2], "w"))' "$ROOT/qwen-ui-test/bench/benchmark_v1.json" "$R/qwen-ui-test/bench/benchmark_v1.json"

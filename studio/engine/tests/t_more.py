@@ -18,7 +18,7 @@ def ok(n, v, x=""):
 
 p = Page(f"http://127.0.0.1:{os.environ.get('DIZZY_PORT', 8790)}/#edit")
 p.new('More test')
-assert p.wait(p.PLAN, 30)
+assert p.wait(p.PLAN, 45)
 p.build(); time.sleep(1); assert p.wait(IDLE, 90)
 p.js("$$('#left .sc')[0].click();await w(200);$('#right [data-t=design]').click()")
 

@@ -117,16 +117,25 @@ def tidy_plan(p, size=6):
 
 # ---------------------------------------------------------------- the plan in phases: what is built first, what comes next, and what is on every page
 DEEP_SYS = "You are a senior product designer who plans phone apps. A small model will draw every page after your plan and knows only what you write, so you think everything through: who does what, in which order, and exactly what is on each page, with real names, numbers and words. You answer with one JSON object and nothing else."
-PHASING = ("Decide yourself how many pages the app needs. 2 to 4 phases with 2 to 6 pages each, 14 pages at most. Phase 1 is the main job from its first page to its result, so it can be tried on its own; its first page is the home page people see every day. Later phases add what comes after: following up, account and settings, extras. "
-           "Every thing the person asked for has its place on a page. Every tab is the exact name of a page. No splash page, no login page unless it is asked for. Everyday words, no marketing. A page that shows one item (one recipe, one order) stands for all items of that kind: never plan a second one.")
+PHASING = ("Plan the fewest pages that do the whole job: {n} at most, usually 5 to 7. First every page the person names, then only what the main job cannot work without. A wish for a detail (a filter, a size, a hint, a reminder, a setting) is a part of a page and never a page of its own. Address and payment are one page unless they are asked for one by one. "
+           "One phase when there are 6 pages or fewer, otherwise 2. Phase 1 is the main job from its first page to its result, so it can be tried on its own; its first page is the home page people see every day. "
+           "Give pages their usual short names, such as Home, Products, Product, Cart, Checkout, Order placed, Orders, Profile. Every tab is the exact name of a page. No splash page, no login page unless it is asked for. Everyday words, no marketing. A page that shows one item (one recipe, one order) stands for all items of that kind: never plan a second one.")
+NUM = {w: n + 2 for n, w in enumerate("two three four five six seven eight nine ten eleven twelve".split())}
+def room(about):
+    """How many pages the plan may have. A number the person gives counts; otherwise the pages they name and a few more; never a pile nobody asked for."""
+    import pages as PG
+    t = str(about or ""); m = re.search(r"(?i)\b(\d{1,2}|" + "|".join(NUM) + r")[\s-]+(?:\w+[\s-]+)?(?:pages|screens)\b", t)
+    if m: return max(3, min(16, NUM.get(m[1].lower()) or int(m[1])))
+    if re.search(r"(?i)\b(all|every|each)( of)?( the)? (pages?|screens?)\b|\b(complete|full|whole|entire) app\b|\ball the features\b", t): return 14
+    named = {k for x in re.split(r"[,.;:\n]|\band\b|\bwith\b", t) if len(x.split()) <= 6 and (k := PG.by_name(x.strip()))}; return max(8, min(12, len(named) + 2))
 def idea_lines(name, about): return f"App: {name}\nWhat people should be able to do: {about}\n"
 # The plan is thought through in passes, each short enough to come back whole: what is wanted -> phases and pages -> what is on the pages, phase by phase -> two checks.
 # Online and on this Mac the passes are the same; every pass gets everything that is known so far.
 def asked(name, about, rules=""): return idea_lines(name, about) + (f"\nRules they set for every page:\n{str(rules).strip()[:1500]}\n" if str(rules or "").strip() else "")
-def mind_ask(head, n=14):
+def mind_ask(head, n=9):
     return (head + "\nBefore anything is planned, understand what this person wants. Go through every sentence, answer and rule above, one after the other.\n"
             '"understood": 2 or 3 sentences: what this app is really about and what must work well. "for": who uses it, a few words. '
-            f'"needs": up to {n} things people must be able to do or see, the most important first. Each is one exact sentence. Take in everything that was asked for, also the small wishes, and add what the main job cannot work without. '
+            f'"needs": up to {n} things people must be able to do or see, the most important first. Each is one exact sentence. Take in everything that was asked for, also the small wishes, and add nothing but what the main job cannot work without. '
             '"facts": 8 to 12 short concrete facts that stay the same on all pages: the signed-in person, other people, items, places, dates, amounts that add up, one currency. Use the names and numbers the person gave, and make up fitting ones only where there are none. '
             '"avoid": up to 5 things that must not happen in this app. "risks": 2 or 3 short sentences: what could go wrong in the design.\n'
             'Return ONLY JSON: {"for": "", "understood": "", "needs": [""], "facts": [""], "avoid": [""], "risks": [""]}')
@@ -135,8 +144,8 @@ def tidy_mind(d):
     N = LISTED(d.get("needs"), 200, 16)
     return {"for": ONE(d.get("for"), 120), "understood": ONE(d.get("understood"), 420), "needs": N, "facts": LISTED(d.get("facts"), 140, 12), "avoid": LISTED(d.get("avoid"), 160, 5), "risks": LISTED(d.get("risks"), 160, 3)} if len(N) >= 3 else None
 def known(m): return (f"\nWhat it is about: {m['understood']}\nUsed by: {m['for']}\nWhat it must do:\n" + "\n".join(f"{i + 1}. {x}" for i, x in enumerate(m["needs"])) + f"\nFacts, the same on all pages: {'; '.join(m['facts'])}\n" + (f"Must not happen: {'; '.join(m['avoid'])}\n" if m["avoid"] else ""))
-def lay_ask(head, m, ex="", more=""):
-    return (ex + head + known(m) + f"\nNow divide the app into phases and pages. {PHASING}{more} Think of the way people take: how they come to each page and where they go next. Every number of \"What it must do\" has a page.\n"
+def lay_ask(head, m, ex="", more="", n=8):
+    return (ex + head + known(m) + f"\nNow divide the app into phases and pages. {PHASING.replace("{n}", str(n))}{more} Think of the way people take: how they come to each page and where they go next. Every number of \"What it must do\" has a page.\n"
             'Return ONLY JSON: {"phases": [{"name": "2 to 4 words", "goal": "one sentence: what people can do when this phase is built", "pages": [{"name": "1 to 3 words", "about": "one sentence: what it is for", "does": [numbers from "What it must do"]}]}], "tabs": [3 or 4 page names for the bottom bar, or empty]}')
 def pages_text(p, full=()):
     """The plan as text: all pages with one line, those in `full` with everything."""
@@ -258,22 +267,94 @@ def tidy_phases(p, cap=16):
     tabs = list(dict.fromkeys(names[t.lower()] for t in (str(t) for t in p.get("tabs") or []) if t.lower() in names))[:5]
     return {"for": ONE(p.get("for"), 120), "understood": ONE(p.get("understood"), 420), "facts": LISTED(p.get("facts"), 140, 10), "risks": LISTED(p.get("risks") or p.get("watch_out"), 160, 3), "flows": flows, "tabs": tabs if len(tabs) >= 2 else []}
 
+PAGE_NAMES = {"home": "Home", "listing": "Products", "product": "Product", "cart": "Cart", "checkout": "Checkout", "payment": "Payment", "success": "Order placed", "orders": "Orders", "order": "Order details", "track": "Track order", "saved": "Wishlist", "search": "Search", "filters": "Filters", "login": "Sign in", "signup": "Sign up", "profile": "Profile", "settings": "Settings", "notifications": "Notifications", "onboarding": "Welcome", "welcome": "Welcome", "help": "Help", "addresses": "Addresses", "review": "Reviews", "map": "Map", "chat": "Chat", "messages": "Messages", "calendar": "Calendar", "booking": "Booking"}
+ROW = ["welcome", "onboarding", "login", "signup", "home", "search", "listing", "filters", "product", "saved", "cart", "addresses", "checkout", "payment", "success", "track", "orders", "order"]
+def named(about):
+    """The pages a person lists by name: "a home page, product listing page, product cart checkout" -> [(kind, words)]. Only where they speak of pages or screens, so that a wish is never taken for a page."""
+    import pages as PG
+    out = {}
+    for t in re.split(r"[.!?\n]+", str(about or "")):
+        if not re.search(r"(?i)\b(page|screen)s?\b", t): continue
+        m = re.search(r"(?i)\b(has|have|having|shows?|contains?|includes?)\b", t)
+        if m and re.search(r"(?i)\b(page|screen)\b", t[:m.start()]) and not re.search(r"(?i)\b(page|screen)s?\b", t[m.end():]): t = t[:m.start()]   # what stands on a page is no page
+        t = re.sub(r"(?i)\bproducts?[ -](listings?|list|catalog(ue)?|overview|grid)\b", "products", t)
+        for x in re.split(r"[,;:]|\band\b|\bwith\b|\bwhere\b|\bthen\b|\bplus\b", t):
+            x = re.sub(r"(?i)\b(a|an|the|of|my|its|simple|very|pages?|screens?)\b", " ", x); x = re.sub(r"\s+", " ", x).strip(" -"); W = x.split()
+            if not W or len(W) > 5 or re.search(r"(?i)\b(shop|store|app)$", x): continue
+            each = [PG.by_name(w) for w in W]
+            if len(W) > 1 and all(k in PAGE_NAMES for k in each) and len(set(each)) == len(W):
+                for k, w in zip(each, W): out.setdefault(k, w)
+            elif len(W) <= 3 and (k := PG.by_name(x)) in PAGE_NAMES: out.setdefault(k, x)
+    return list(out.items())
+def keep_named(p, about):
+    """Every page the person named is in the plan. One the planner left out is put where it belongs on the way."""
+    import pages as PG
+    have = lambda: {PG.by_name(s["name"]): (f, s) for f in reversed(p["flows"]) for s in reversed(f["screens"])}
+    for k, w in named(about):
+        H = have()
+        if k in H or k == "checkout" and "payment" in H or {x for x in H if x} and k == "listing" and any(re.search(r"(?i)listing|catalog|categor", s["name"]) for _, s in H.values()): continue
+        s = tidy_page({"name": w[:1].upper() + w[1:] if PG.by_name(w) == k else PAGE_NAMES[k], "about": f"The page the person asked for as “{w}”"}); at = ROW.index(k) if k in ROW else 99; f = p["flows"][0]; i = len(f["screens"])
+        if any(x["name"].lower() == s["name"].lower() for g in p["flows"] for x in g["screens"]): continue
+        for g in p["flows"]:   # before the first page that comes later on the way
+            j = next((n for n, x in enumerate(g["screens"]) if (q := PG.by_name(x["name"])) in ROW and ROW.index(q) > at), None)
+            if j is not None: f, i = g, j; break
+        if i: s["next"] = f["screens"][i - 1]["next"]; f["screens"][i - 1]["next"] = s["name"]
+        f["screens"].insert(i, s)
+    return p
+def only_named(p, about):
+    """Whoever lists four pages or more, and does not ask for a number or for everything, gets these pages and no others. Only the end of an order may stand beside them."""
+    import pages as PG
+    want = {k for k, _ in named(about)}
+    if len(want) < 4 or room(about) == 14 or re.search(r"(?i)\b(and more|and so on|etc|among others|at least|for example|such as|other pages|other screens)\b", str(about)): return p
+    if "checkout" in want: want |= {"payment", "success"}
+    gone = {}
+    for f in p["flows"]:
+        for i, s in enumerate(f["screens"]):
+            k = PG.by_name(s["name"])
+            if k not in want and not (k == "home" or "listing" in want and k in ("search", "saved") and "listing" not in {PG.by_name(x["name"]) for g in p["flows"] for x in g["screens"]}): gone[s["name"]] = s["next"]
+    left = [s for f in p["flows"] for s in f["screens"] if s["name"] not in gone]
+    if not gone or len(left) < 4: return p
+    for s in left:
+        n, seen = s["next"], set()
+        while n in gone and n not in seen: seen.add(n); n = gone[n]
+        s["next"] = "" if n in gone or n == s["name"] else n
+    for f in p["flows"]: f["screens"] = [s for s in f["screens"] if s["name"] not in gone]
+    p["flows"] = [f for f in p["flows"] if f["screens"]]; p["tabs"] = [t for t in p.get("tabs") or [] if t not in gone]; p["tabs"] = p["tabs"] if len(p["tabs"]) > 1 else []
+    return p
 LOCAL_EX = ('Example, for "Pantry box: pick weeknight recipes and get the ingredients delivered":\n{"for": "Home cooks with little time on weeknights", "understood": "People decide what to cook and get exactly the ingredients. Choosing must take a minute, and the delivery time must be clear.", '
-            '"facts": ["Maya is the signed-in user", "Lemon chicken traybake, 35 min, $9 per serving", "Tomato dal, 25 min, $4 per serving", "Delivery Thu 14 May, 6 to 7 pm", "Box total $38.50"], "phases": [{"name": "Order a box", "goal": "Pick recipes, choose a delivery time and pay.", "pages": ["Home", "Recipe", "Delivery", "Checkout", "Order placed"]}, '
-            '{"name": "After the order", "goal": "Follow the delivery and order again.", "pages": ["Orders", "Track delivery"]}, {"name": "Your kitchen", "goal": "Save favourites and set what you do not eat.", "pages": ["Saved", "Profile"]}], "tabs": ["Home", "Orders", "Saved", "Profile"], "risks": ["Prices on the recipe and at the checkout must match"]}\n\n')
+            '"facts": ["Maya is the signed-in user", "Lemon chicken traybake, 35 min, $9 per serving", "Tomato dal, 25 min, $4 per serving", "Delivery Thu 14 May, 6 to 7 pm", "Box total $38.50"], "phases": [{"name": "Order a box", "goal": "Pick recipes, choose a delivery time and pay.", "pages": ["Home", "Recipe", "Checkout", "Order placed"]}, '
+            '{"name": "After the order", "goal": "Follow the delivery and order again.", "pages": ["Orders", "Profile"]}], "tabs": ["Home", "Orders", "Profile"], "risks": ["Prices on the recipe and at the checkout must match"]}\n\n')
 def mind(llm, head):
     """On this Mac, first pass: what is wanted."""
     return tidy_mind(llm.json(PLAN_SYS, mind_ask(head, 9), None, 1100))
-def outline(llm, head, m):
+def outline(llm, head, m, n=8):
     """Second pass: the phases and the names of their pages."""
-    d = llm.json(PLAN_SYS, lay_ask(head, m, LOCAL_EX + "Now plan this app.\n", " Aim for 6 to 10 pages."), None, 1100)
+    d = llm.json(PLAN_SYS, lay_ask(head, m, LOCAL_EX + "Now plan this app.\n", "", n), None, 1100)
     if not isinstance(d, dict): return None
     for f in d.get("phases") or []:
         if isinstance(f, dict): f["pages"] = [x if isinstance(x, dict) else {"name": x} for x in f.get("pages") or []]
-    return tidy_phases(d, 12)
+    return tidy_phases(d, n)
 def detail(llm, head, m, p, f, done=()):
-    """Third pass, once for every phase: what is on its pages."""
-    return llm.json(PLAN_SYS, work_ask(head, m, p, f, done), None, 340 * len(f["screens"]) + 200) or {}
+    """Third pass, once for every phase: what is on its pages. A page that came back empty is asked for by itself."""
+    d = llm.json(PLAN_SYS, work_ask(head, m, p, f, done), None, 340 * len(f["screens"]) + 200, '{"pages": [{"name": ' + json.dumps(f["screens"][0]["name"], ensure_ascii=False) + ', "about": "', half=True) or {}; q = {**p, "flows": json.loads(json.dumps(p["flows"]))}; g = q["flows"][p["flows"].index(f)]; put_pages(q, g, d); left = [s for s in g["screens"] if not s["shows"]]
+    if left:
+        print("  plan: no pointers for", [s["name"] for s in left], str(d)[:300], flush=True)
+        for s in left[:8]:
+            if llm.stop.is_set(): break
+            x = tidy_page(llm.json(PLAN_SYS, head + known(m) + page_ask(p.get("name") or "", "", s, p.get("facts") or [], [y["name"] for y in g["screens"] if y is not s]).split("\n", 2)[2], None, 420) or {})
+            if x and x["shows"]: s.update({k: x[k] for k in ("shows", "main_action", "next", "special") if x[k]}); s["purpose"] = x["purpose"] or s["purpose"]
+    return {"pages": [{"name": s["name"], "about": s["purpose"], "points": s["shows"], "main_action": s["main_action"], "next": s["next"], "special": s["special"]} for s in g["screens"]]}
+def onward(p):
+    """A page of the main way that leads nowhere opens the page after it."""
+    import pages as PG
+    k = PG.kinds([s for f in p["flows"] for s in f["screens"]])
+    for f in p["flows"]:
+        S = f["screens"]
+        for s in S:   # a list opens what stands in it
+            if s["name"] == k.get("listing") and k.get("product"): s["next"] = k["product"]
+        for a, b in zip(S, S[1:]):
+            x, y = PG.by_name(a["name"]), PG.by_name(b["name"])
+            if not a["next"] and x in ROW and y in ROW and ROW.index(x) < ROW.index(y): a["next"] = b["name"]
 def check(llm, head, m, p):
     """Last pass: the plan against the list of what is wanted."""
     return llm.json(PLAN_SYS, check_ask(head, m, p, "cover"), None, 1300) or {}

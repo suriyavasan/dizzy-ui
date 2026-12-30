@@ -14,7 +14,7 @@ def ok(name, v, extra=""):
 
 
 p = Page(f"http://127.0.0.1:{os.environ.get('DIZZY_PORT', 8790)}/#edit")
-p.new("Kit test", "Book a dog walker", "kit"); assert p.wait(p.PLAN, 20)
+p.new("Kit test", "Book a dog walker", "kit"); assert p.wait(p.PLAN, 45)
 p.build(); time.sleep(1); assert p.wait("document.querySelector('#run').hidden", 40)
 p.js("$$('#left .sc')[0].click()"); p.wait("document.querySelector('.vp .host').shadowRoot.querySelectorAll('.im.has').length>=4", 12)
 

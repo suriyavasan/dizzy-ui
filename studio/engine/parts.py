@@ -18,7 +18,7 @@ def split(t):
     """"Fretboard: six strings with dots" -> {name, shows}"""
     m = re.match(r"\s*([^:.,(]{3,44})\s*[:.,(-]\s*(.+)", str(t), re.S); return {"name": (m[1] if m else str(t))[:40].strip(), "shows": (m[2] if m else str(t)).strip(" )")[:260]}
 FILLER = set("a an the of for with view widget component part custom interactive simple small big mini visual display element panel section card diagram chart graph picker".split())
-EVERYDAY = {"field": "field", "input": "field", "textbox": "field", "form": "form", "button": "button", "buttons": "button-row", "switch": "switch-list", "toggle": "switch-list", "toggles": "switch-list", "checkbox": "checklist", "checkboxes": "checklist", "slider": "slider", "dropdown": "dropdown", "list": "list", "row": "list", "header": "nav-bar", "tabs": "tabs", "chips": "chips", "banner": "banner", "link": "link", "avatar": "avatars", "image": "card", "message": "text"}
+EVERYDAY = {"field": "field", "input": "field", "textbox": "field", "form": "form", "button": "button", "buttons": "button-row", "switch": "switch-list", "toggle": "switch-list", "toggles": "switch-list", "checkbox": "checklist", "checkboxes": "checklist", "slider": "slider", "dropdown": "dropdown", "list": "list", "row": "list", "header": "nav-bar", "tabs": "tabs", "chips": "chips", "banner": "banner", "link": "link", "icon": "nav-bar", "icons": "nav-bar", "bell": "nav-bar", "avatar": "avatars", "image": "card", "message": "text"}
 def known(n):
     """A name that the library already covers -> that component."""
     zone = C.catalogue()[1]; W = [w for w in re.findall(r"[a-z]+", str(n).lower())]; k = "-".join(W)
@@ -39,6 +39,7 @@ Rules:
 - Colours only from these variables: var(--primary) main colour, var(--onp) on the main colour, var(--soft) tint, var(--onsoft) on the tint, var(--surface) card, var(--text), var(--muted) quiet text, var(--line) thin lines, var(--s500) second colour, var(--ok), var(--warn), var(--bad). In SVG write style="fill:var(--primary)".
 - Corners var(--r) or var(--rl), shadow var(--sh). Text 13 to 20 px, titles weight 700. No font-family. No <style>, no <script>, no pictures, no links, no classes, no ids.
 - It must be readable, complete and correct: draw the real thing with real content, not an empty frame. Label what needs a label. Nothing overlaps, nothing is cut off.
+- Boxes never touch: a row or a column of boxes is display:flex with gap:12px. Three cards that look the same are one card between {{{{#items}}}} and {{{{/items}}}}, never written out three times.
 - Words that change from page to page are gaps: {{{{title}}}}, {{{{text}}}}, {{{{value}}}}. What repeats goes between {{{{#items}}}} and {{{{/items}}}} with {{{{title}}}}, {{{{text}}}}, {{{{value}}}} inside. Something to tap gets the attribute data-tap and is at least 44 px high. The drawing itself can be fixed.
 - "demo" has the content for the gaps.
 
@@ -63,6 +64,9 @@ def tidy(d, need):
     return {"c": "own-" + (s or "part"), "title": (A.ONE(d.get("title"), 40) or need["name"]).capitalize(), "use": A.ONE(d.get("use"), 140) or need["shows"][:140], "say": A.ONE(d.get("say") if not isinstance(d.get("say"), list) else " ".join(map(str, d["say"])), 120), "demo": {k: v for k, v in demo.items() if k in ("title", "text", "value", "badge", "items")}, "html": h.strip()}
 def line(o):
     """How the writer of a page is told about it."""
+    if o.get("wrote"): return __import__("craft").line(o)
+    if o.get("shape"):
+        d = o.get("demo") or {}; k = list(dict.fromkeys(k for i in d.get("items") or [] for k in i)); return f"{o['c']}({','.join([k for k in d if k != 'items'] + ([f'items[{chr(44).join(k)}]'] if k else []))}) {o['use']}. Example: " + json.dumps({"c": o["c"], **d}, ensure_ascii=False)[:700]
     f = [k for k in ("title", "text", "value", "badge") if "{{" + k in re.sub(r"\{\{\s*#items.*?/items\s*\}\}", "", o["html"], flags=re.S)]; i = re.search(r"\{\{\s*#items\s*\}\}(.*?)\{\{\s*/items\s*\}\}", o["html"], re.S)
     if i: f.append("items[" + ",".join(k for k in ("title", "text", "value") if "{{" + k in i[1]) + "]")
     return f"{o['c']}({','.join(f)}) {o['use']}. Example: " + json.dumps({"c": o["c"], **o.get("demo", {})}, ensure_ascii=False)[:420]

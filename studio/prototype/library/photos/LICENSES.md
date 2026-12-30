@@ -189,3 +189,150 @@ All photos here are published under CC0 (no rights reserved). They were collecte
 - bird-1: Pritiranjan Maharana pritiranjan101, https://commons.wikimedia.org/wiki/File:Bird_on_branch_(Unsplash).jpg
 - burger-4: Markus Spiske markusspiske, https://commons.wikimedia.org/wiki/File:Veggie_burger_on_plate_(Unsplash).jpg
 - vinyl-3: Samuel Zeller samuelzeller, https://commons.wikimedia.org/wiki/File:Orange_vinyl_and_stylus_(Unsplash).jpg
+- leather-shoes-2: Matthew Sleeper  mjsleeper, https://commons.wikimedia.org/wiki/File:Leather_shoes_over_a_creek_(Unsplash).jpg
+- leather-shoes-3: Damir Bosnjak  damirphoto, https://commons.wikimedia.org/wiki/File:Boat_shoes_and_jeans_(Unsplash).jpg
+- leather-shoes-4: Radek Skrzypczak  radziu, https://commons.wikimedia.org/wiki/File:Brown_leather_boots_on_a_wood_floor_(Unsplash).jpg
+- clothes-rack-3: Clark Street Mercantile  mercantile, https://commons.wikimedia.org/wiki/File:Store_Organization_(Unsplash).jpg
+- dress-fashion-1: Charisse Kenion  charissek, https://commons.wikimedia.org/wiki/File:Wedding_dress_fashion_(Unsplash).jpg
+- dress-fashion-2: Flaunter .com  flaunter, https://commons.wikimedia.org/wiki/File:Exploring_at_Paris_Fashion_Week_AW17_(Unsplash).jpg
+- speaker-1: Gabriel Beaudry  gbeaudry, https://commons.wikimedia.org/wiki/File:Bose_speaker_(Unsplash).jpg
+- speaker-2: Marius Masalar  mariusmasalar, https://commons.wikimedia.org/wiki/File:Marius_Masalar_2016-09-21_(Unsplash).jpg
+- speaker-4: Álvaro Bernal  abn, https://commons.wikimedia.org/wiki/File:%C3%81lvaro_Bernal_2015-07-09_(Unsplash).jpg
+- sofa-3: Kari Shea  karishea, https://commons.wikimedia.org/wiki/File:Sofa_Side_Table_Kentwood_(Unsplash).jpg
+- candle-1: David Monje  davidmonje, https://commons.wikimedia.org/wiki/File:Candle_1_(Unsplash).jpg
+- mug-2: Alexandru STAVRICĂ  alexandru_stavrica, https://commons.wikimedia.org/wiki/File:Bucharest_mug_(Unsplash).jpg
+- tea-cup-2: Sylwia Bartyzel  sylwiabartyzel, https://commons.wikimedia.org/wiki/File:Tea_cup_(Unsplash).jpg
+- tea-cup-3: Sergei Maslennikov  idefix, https://commons.wikimedia.org/wiki/File:Kremlin_cup_of_tea_with_candy._(Unsplash).jpg
+- tea-cup-4: Carli Jean Miller, https://commons.wikimedia.org/wiki/File:Tea(byCarliJeen).jpg
+- honey-2: Chinh Le Duc  mero_dnt, https://commons.wikimedia.org/wiki/File:Chinh_Le_Duc_2017-05-20_(Unsplash).jpg
+- honey-4: Sonja Langford, https://commons.wikimedia.org/wiki/File:Mielpeniko(deSonjaL).jpg
+- cookies-1: Olenka Kotyk  olenka_kotyk, https://commons.wikimedia.org/wiki/File:Almond_Cookies_(Unsplash).jpg
+- cookies-2: Mara Conan  maraconan, https://commons.wikimedia.org/wiki/File:Cookies_(Unsplash).jpg
+- cookies-3: Neha Deshmukh  nehadeshmukh, https://commons.wikimedia.org/wiki/File:Cookies_cooling_(Unsplash).jpg
+- cookies-4: Cel Lisboa  cellisboa, https://commons.wikimedia.org/wiki/File:Cookies_and_Vanilla_(Unsplash).jpg
+- steak-1: Alex Munsell  alexmunsell, https://commons.wikimedia.org/wiki/File:Steak_Dinner_1_(Unsplash).jpg
+- steak-2: Mantra Media  mantra_media_ltd, https://commons.wikimedia.org/wiki/File:Steak_Dinner_for_Two_(Unsplash).jpg
+- steak-4: Tae In Kim  kti2030, https://commons.wikimedia.org/wiki/File:Gourmet_Meal_(Unsplash_jivmv9hE6bM).jpg
+- noodles-1: Artur Rutkowski  alienowicz, https://commons.wikimedia.org/wiki/File:Eating_Asian_Noodles_(Unsplash).jpg
+- noodles-2: Elli O.  oelli, https://commons.wikimedia.org/wiki/File:Noodle_Dish_(Unsplash).jpg
+- noodles-3: Noahs Knight  noahsknight, https://commons.wikimedia.org/wiki/File:Lan_Jie_Famous_Curry_Noodles_(Unsplash).jpg
+- noodles-4: Sarah Boyle  sboyle, https://commons.wikimedia.org/wiki/File:Handmade_pasta_noodles_(Unsplash).jpg
+- towel-3: Andy Chilton  andyc, https://commons.wikimedia.org/wiki/File:Baking_a_Pie_(Unsplash).jpg
+- towel-4: Lauren Lester  lauren_lester, https://commons.wikimedia.org/wiki/File:Light_Salad_for_Lunch_(Unsplash).jpg
+- honey-1: Katie Chase  katherinechasephotography, https://commons.wikimedia.org/wiki/File:Honey_dipper_stirring_rod_(Unsplash).jpg
+- dog-1: Anita Peeples  anitapeeples, https://commons.wikimedia.org/wiki/File:Ottawa_dog_(Unsplash).jpg
+- dog-2: Akshay Madan  iamdesignerr, https://commons.wikimedia.org/wiki/File:Barlow_Ganj_dog_(Unsplash).jpg
+- dog-4: Overture Creations  overture_creations, https://commons.wikimedia.org/wiki/File:Farm_Dog_in_the_Rain_(Unsplash).jpg
+- horse-1: Claire Nolan  clairecapture, https://commons.wikimedia.org/wiki/File:Horse_Whispers_(Unsplash).jpg
+- horse-3: Henry Chuy  henrysca, https://commons.wikimedia.org/wiki/File:Horse_(Unsplash).jpg
+- car-2: Jiafeng Wang  jeff_wong, https://commons.wikimedia.org/wiki/File:Chrome_rim_on_a_black_car_on_sunset_(Unsplash).jpg
+- basketball-2: Andy Hu  humadethis, https://commons.wikimedia.org/wiki/File:Freestanding_basketball_net_(Unsplash).jpg
+- basketball-1: noahsilliman, https://commons.wikimedia.org/wiki/File:Basketball_hitting_a_basketball_goal.jpg
+- dumbbell-1: Cyril Saulnier  c_reel, https://commons.wikimedia.org/wiki/File:Pair_of_8kg_dumbbells_(Unsplash).jpg
+- pencil-1: Angelina Litvin  linalitvina, https://commons.wikimedia.org/wiki/File:Pencil_shavings_on_a_notebook_(Unsplash).jpg
+- pencil-2: Joanna Kosinska  joannakosinska, https://commons.wikimedia.org/wiki/File:Minimal_pencils_on_yellow_(Unsplash).jpg
+- pencil-4: Michał Grosicki  groosheck, https://commons.wikimedia.org/wiki/File:Micha%C5%82_Grosicki_2017-03-26_(Unsplash).jpg
+- book-1: Aaron Burden  aaronburden, https://commons.wikimedia.org/wiki/File:Open_book_in_sun_(Unsplash).jpg
+- book-2: Thought Catalog  thoughtcatalog, https://commons.wikimedia.org/wiki/File:Woman_roads_poetry_book_while_drinking_coffee_(Unsplash).jpg
+- book-3: Aaron Burden  aaronburden, https://commons.wikimedia.org/wiki/File:Aaron_Burden_2017-04-12_(Unsplash).jpg
+- mechanic-2: AJ Yorio  lightninghorse, https://commons.wikimedia.org/wiki/File:Car_mechanic%27s_workbench_(Unsplash).jpg
+- mechanic-3: Igor Ovsyannykov  igorovsyannykov, https://commons.wikimedia.org/wiki/File:Car_Restoration_Workshop_(Unsplash).jpg
+- library-3: Jamie Taylor  jamiehowardtaylor, https://commons.wikimedia.org/wiki/File:Library_collection_(Unsplash).jpg
+- library-4: Gabriel Ghnassia  gabrielghnassia, https://commons.wikimedia.org/wiki/File:Chantilly_library_study_(Unsplash).jpg
+- gym-3: Jan Laugesen  fotofyn, https://commons.wikimedia.org/wiki/File:The_box_room_at_the_gym_Repeat_Fitness.jpg
+- gym-1: Scott Webb  scottwebb, https://commons.wikimedia.org/wiki/File:World_Gym_workout_(Unsplash).jpg
+- sandals-2: Dhruv Deshmukh  dhruvywuvy, https://commons.wikimedia.org/wiki/File:Dhruv_Deshmukh_2017_(Unsplash).jpg
+- sandals-3: rawpixel.com  rawpixel, https://commons.wikimedia.org/wiki/File:Sitting_on_a_van_on_the_roadside_(Unsplash).jpg
+- sandals-1: Yaoqi LAI  yaoqiqiqilai, https://commons.wikimedia.org/wiki/File:%E5%B0%BC%E6%96%AF,_Nice,_France_(Unsplash).jpg
+- necklace-1: freestocks.org  freestocks, https://commons.wikimedia.org/wiki/File:Locket_on_open_book_(Unsplash).jpg
+- necklace-3: Scott Webb, https://commons.wikimedia.org/wiki/File:Woman_in_white_bridal_gown.jpg
+- ring-jewelry-1: Artsy Vibes  artsyvibes, https://commons.wikimedia.org/wiki/File:The_rings_(Unsplash).jpg
+- ring-jewelry-2: Anne Edgar  anneedgarphoto, https://commons.wikimedia.org/wiki/File:Anne_Edgar_2016_(Unsplash).jpg
+- table-furniture-1: rawpixel.com  rawpixel, https://commons.wikimedia.org/wiki/File:Restaurant_Patio_Furniture_(Unsplash).jpg
+- table-furniture-2: Atilla Taskiran  atilla, https://commons.wikimedia.org/wiki/File:Living_room_furniture_(Unsplash).jpg
+- plant-pot-3: Oliver Pacas  oliverpacas, https://commons.wikimedia.org/wiki/File:Oliver_Pacas_2014_(Unsplash).jpg
+- plant-pot-4: Igor Ovsyannykov  igorovsyannykov, https://commons.wikimedia.org/wiki/File:Weathered_Pots_(Unsplash).jpg
+- cake-2: Toa Heftiba  heftiba, https://commons.wikimedia.org/wiki/File:Green_Herb_Cake_(Unsplash).jpg
+- cake-3: Annie Spratt  anniespratt, https://commons.wikimedia.org/wiki/File:Colorful_Cake_(Unsplash).jpg
+- cake-4: Stephanie McCabe  stephaniemccabe, https://commons.wikimedia.org/wiki/File:Coffee_and_coffee_cake_(Unsplash).jpg
+- pizza-2: Thomas Schweighofer  thomasschweighoferdotnet, https://commons.wikimedia.org/wiki/File:Margherita_PIzza_(Unsplash).jpg
+- pizza-3: David Nuescheler  uncled, https://commons.wikimedia.org/wiki/File:A_well_garnished_pizza_(Unsplash).jpg
+- pizza-4: Brenan Greene  frontstreetmedia, https://commons.wikimedia.org/wiki/File:Pizza_for_High-End_Italian_Restaurant_(Unsplash).jpg
+- soup-1: Cala  cala_maffia, https://commons.wikimedia.org/wiki/File:Autumn_Soup_(Unsplash).jpg
+- soup-3: Henrique Félix  henriquefelix, https://commons.wikimedia.org/wiki/File:Buenos_Aires,_Argentina_(Unsplash_JVkGUwTYQag).jpg
+- soup-4: yvonne lee harijanto  yvonn3my, https://commons.wikimedia.org/wiki/File:Meat_Stew_(Unsplash).jpg
+- rabbit-1: Noah Silliman  noahsilliman, https://commons.wikimedia.org/wiki/File:Noah_Silliman_2016-11-02_(Unsplash).jpg
+- rabbit-4: Joe Myrick  jmyrick100, https://commons.wikimedia.org/wiki/File:Hungry_Rabbit_(Unsplash).jpg
+- motorcycle-4: Abigail Keenan  akeenster, https://commons.wikimedia.org/wiki/File:Two_people_on_motorcycle_(Unsplash).jpg
+- motorcycle-3: Alexa Wirth  planetwirth, https://commons.wikimedia.org/wiki/File:Motorcycle_handlebars_(Unsplash).jpg
+- yoga-mat-1: Matthew Kane  matthewkane, https://commons.wikimedia.org/wiki/File:Oceanside_yoga_(Unsplash)_(cropped).jpg
+- city-skyline-1: Ilya Orehov  iliched, https://commons.wikimedia.org/wiki/File:City_covered_in_snow_(Unsplash).jpg
+- city-skyline-3: Devin McGloin  devinmcgloin, https://commons.wikimedia.org/wiki/File:City_Skyline_from_Above_(Unsplash).jpg
+- dentist-1: Daniel Frank  fr3nks, https://commons.wikimedia.org/wiki/File:Dentist_(Unsplash).jpg
+- beach-2: Charlie Hang  envisual, https://commons.wikimedia.org/wiki/File:Sunset_over_beach_(Unsplash).jpg
+- beach-3: Denin Williams  deninwilliams, https://commons.wikimedia.org/wiki/File:Kite_and_exciting_beach_(Unsplash).jpg
+- train-3: Andrew Scofield  apotropaic, https://commons.wikimedia.org/wiki/File:Empty_train_aisle_(Unsplash).jpg
+- concert-1: Laura Wielo  laurawielo, https://commons.wikimedia.org/wiki/File:Waiting_for_the_concert_to_start_(Unsplash).jpg
+- concert-3: Jazmin Quaynor  jazminantoinette, https://commons.wikimedia.org/wiki/File:Charlotte,_United_States_(Unsplash).jpg
+- concert-4: Brandon Smith  brndnsmth, https://commons.wikimedia.org/wiki/File:Disney_Concert_Hall_(Unsplash).jpg
+- sneakers-3: Tom Sodoge  tomsdg, https://commons.wikimedia.org/wiki/File:Sneakers_on_black_cubes_(Unsplash).jpg
+- sneakers-4: chuttersnap  chuttersnap, https://commons.wikimedia.org/wiki/File:Black_white_sneakers_logo_(Unsplash).jpg
+- sneakers-5: Nadine Shaabana  nadineshaabana, https://commons.wikimedia.org/wiki/File:White_sneakers_on_asphalt_(Unsplash).jpg
+- backpack-1: Oliver Cole  o_j_cole, https://commons.wikimedia.org/wiki/File:Woman_with_black_backpack_in_Paris.jpg
+- backpack-2: Mitchell Orr  mitchorr, https://commons.wikimedia.org/wiki/File:Fjallraven_Kanken_backpack_(Unsplash).jpg
+- backpack-3: Scott Webb  scottwebb, https://commons.wikimedia.org/wiki/File:Unsplash_Backpack_(Unsplash).jpg
+- backpack-4: Felix Russell-Saw  frsphoto, https://commons.wikimedia.org/wiki/File:Weston-super-Mare_backpack_(Unsplash).jpg
+- t-shirt-1: Mohammad Faruque  primitivestudios, https://commons.wikimedia.org/wiki/File:Man_in_t-shirt_posing_(Unsplash).jpg
+- t-shirt-3: Autumn Goodman  auttgood, https://commons.wikimedia.org/wiki/File:Guy_in_blue_t-shirt_cropped_smaller.jpg
+- pan-cooking-2: Teddy Kelley  teddykelley, https://commons.wikimedia.org/wiki/File:It_tastes_better_cooked_over_a_fire_(Unsplash).jpg
+- carrots-1: Mink Mingle  minkmingle, https://commons.wikimedia.org/wiki/File:Carrots_(Unsplash).jpg
+- carrots-4: Peter Wendt  peterwendt, https://commons.wikimedia.org/wiki/File:Fresh_Veggies_(Unsplash).jpg
+- ice-cream-1: Evan Kirby  evankirby2, https://commons.wikimedia.org/wiki/File:Melting_Ice_Cream_(Unsplash).jpg
+- ice-cream-2: Joseph Gonzalez  miracletwentyone, https://commons.wikimedia.org/wiki/File:Ice_Cream_Treat_(Unsplash).jpg
+- burger-5: Nick Clement  nickclement, https://commons.wikimedia.org/wiki/File:Burger_and_a_Salad_(Unsplash).jpg
+- burger-6: Niklas Rhöse  blitzer, https://commons.wikimedia.org/wiki/File:Bacon_Burgers_(Unsplash).jpg
+- burger-7: Christopher Flowers  deiscribe, https://commons.wikimedia.org/wiki/File:Fast_Food_for_Lunch_(Unsplash).jpg
+- burger-8: Tom Sodoge  tomsdg, https://commons.wikimedia.org/wiki/File:Burgers_for_Dinner_(Unsplash).jpg
+- notebook-2: Ian Schneider  goian, https://commons.wikimedia.org/wiki/File:Stickers_on_a_notebook_(Unsplash).jpg
+- notebook-4: Kelly Jean  kellyjean, https://commons.wikimedia.org/wiki/File:Leather_notebook_(Unsplash).jpg
+- apartment-3: Jimmy Chang  photohunter, https://commons.wikimedia.org/wiki/File:Apartment_High_Rise_Building_(Unsplash).jpg
+- apartment-1: chuttersnap  chuttersnap, https://commons.wikimedia.org/wiki/File:Brown_Apartment_Building_(Unsplash).jpg
+- wedding-3: Shardayyy Photography  shardayyy, https://commons.wikimedia.org/wiki/File:Aisle_for_a_Wedding_(Unsplash).jpg
+- wedding-4: Glen McCallum  glen_mccallum, https://commons.wikimedia.org/wiki/File:Wedding_rings_(Unsplash).jpg
+- high-heels-3: Kaci Baum  kacibaum, https://commons.wikimedia.org/wiki/File:Smile_in_Air_(Unsplash).jpg
+- denim-jeans-2: Chelsea Francis  ohhhchelsea, https://commons.wikimedia.org/wiki/File:Girl_on_stool_(Unsplash).jpg
+- denim-jeans-4: Pete Bellis  petebellis, https://commons.wikimedia.org/wiki/File:Skinny_Jeans_(Unsplash).jpg
+- plate-ceramic-1: pepe nero  pepe_nero, https://commons.wikimedia.org/wiki/File:Dinnerware_setup_(Unsplash).jpg
+- kitchen-knife-1: Jarosław Ceborski  jarson, https://commons.wikimedia.org/wiki/File:Kitchen_drawer_(Unsplash).jpg
+- banana-3: Mike Dorner  dorner, https://commons.wikimedia.org/wiki/File:Minimal_Nana_(Unsplash).jpg
+- banana-1: Scott Webb  scottwebb, https://commons.wikimedia.org/wiki/File:Ripening_bananas_(Unsplash).jpg
+- salad-2: Eszter Biró  sztuu, https://commons.wikimedia.org/wiki/File:Budapest,_Hungary_(Unsplash_oNsoDBAxybs).jpg
+- salad-3: James Harris  jharris, https://commons.wikimedia.org/wiki/File:Salad_for_dinner_(Unsplash).jpg
+- salad-4: Henrique Félix  henriquefelix, https://commons.wikimedia.org/wiki/File:Salad_Bowl_(Unsplash).jpg
+- salad-5: James Harris  jharris, https://commons.wikimedia.org/wiki/File:Quiche_and_Salad_(Unsplash).jpg
+- football-ball-2: Peter Glaser  baraida, https://commons.wikimedia.org/wiki/File:Adidas_soccer_ball_on_a_grass_pitch_(Unsplash).jpg
+- football-ball-3: Alec Moore, https://commons.wikimedia.org/wiki/File:Brad_Evans_Seattle_Sounders_ready_to_throw_in_2014-06-18.jpg
+- drums-1: Gabriel Barletta  gabebarletta, https://commons.wikimedia.org/wiki/File:Drum-kit_2015.jpg
+- carpenter-tools-1: manu schwendener  manuschwendener, https://commons.wikimedia.org/wiki/File:Carpenter_and_wheelwright_from_Borre_(Unsplash).jpg
+- swimming-pool-2: Tim Gouw  punttim, https://commons.wikimedia.org/wiki/File:Drone_pool_and_deck_chairs_(Unsplash).jpg
+- swimming-pool-3: Raining Huang  iourain, https://commons.wikimedia.org/wiki/File:Exotic_swimming_pool_at_sunset_(Unsplash).jpg
+- boots-2: Rosan Harmens  rooszan, https://commons.wikimedia.org/wiki/File:Deventer_work_boots_(Unsplash).jpg
+- boots-4: Joshua Reddekopp  joshuaryanphoto, https://commons.wikimedia.org/wiki/File:Hiking_Boots_(Unsplash).jpg
+- handbag-1: Anna Hamilton  lovingdreamer, https://commons.wikimedia.org/wiki/File:White_and_blue_handbag_(Unsplash).jpg
+- handbag-2: Sweet Ice Cream Photography  sweeticecreamphotography, https://commons.wikimedia.org/wiki/File:Chilling_lovers._(Unsplash).jpg
+- handbag-4: STIL  stilclassics, https://commons.wikimedia.org/wiki/File:STIL_2017-04-20_(Unsplash).jpg
+- laptop-computer-3: Markus Spiske  markusspiske, https://commons.wikimedia.org/wiki/File:Markus_Spiske_2017_(Unsplash).jpg
+- laptop-computer-4: Alejandro Escamilla  alejandroescamilla, https://commons.wikimedia.org/wiki/File:Man_with_smartphone_and_laptop_(Unsplash).jpg
+- camera-2: Priscilla Du Preez  artographybyp, https://commons.wikimedia.org/wiki/File:Boy_and_Camera_(Unsplash).jpg
+- camera-3: Annie Spratt  anniespratt, https://commons.wikimedia.org/wiki/File:Annie_Spratt_2016-03-10_(Unsplash).jpg
+- lamp-3: Jez Timms  jeztimms, https://commons.wikimedia.org/wiki/File:Vintage_lamp_and_books_(Unsplash).jpg
+- lamp-4: Tatiana Lapina  veila, https://commons.wikimedia.org/wiki/File:Laptop_and_lamp_on_table_(Unsplash).jpg
+- wine-bottle-1: Christopher John Pratt  nextsolution, https://commons.wikimedia.org/wiki/File:A_Chapter_of_wine_(Unsplash).jpg
+- wine-bottle-2: Jez Timms  jeztimms, https://commons.wikimedia.org/wiki/File:Enjoying_a_bottle_of_red_wine_(Unsplash).jpg
+- wine-bottle-4: Guillermo Nolasco  guillermo_fn, https://commons.wikimedia.org/wiki/File:After_Work_Drink_(Unsplash).jpg
+- guitar-2: Lechon Kirb  lechonkirb, https://commons.wikimedia.org/wiki/File:Checking_out_the_guitar_(Unsplash).jpg
+- guitar-4: Gabriel Gurrola  gabrielgurrola, https://commons.wikimedia.org/wiki/File:Acoustic_guitar_player_in_pale_light_(Unsplash).jpg
+- piano-3: Gabriel Gurrola  gabrielgurrola, https://commons.wikimedia.org/wiki/File:Yamaha_piano_player_(Unsplash).jpg
+- piano-4: Dominik Scythe  drscythe, https://commons.wikimedia.org/wiki/File:Elegant_man_playing_piano_(Unsplash).jpg
+- paint-brush-1: Tim Arterbury, https://commons.wikimedia.org/wiki/File:A_notebook_with_paint_brushes.jpg
+- paint-brush-3: Bench Accounting  benchaccounting, https://commons.wikimedia.org/wiki/File:Bench_Accounting_2015-11-30_(Unsplash_unG80SBSfMU).jpg

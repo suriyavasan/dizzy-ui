@@ -2,7 +2,7 @@
 The parts are the same as in the Mac app (../mac/build.sh). Every download is checked against its number below. Nothing is uploaded."""
 import glob, hashlib, json, os, re, shutil, subprocess, sys, tarfile, urllib.request, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import words
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 GET = {
     "python.tar.gz": ("https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz", "8eeb270d51cc9cd544cb6c314719f170b251859b61016ec7915494d016ef5932"),
     "llama.zip": ("https://github.com/ggml-org/llama.cpp/releases/download/b13722/llama-b13722-bin-win-vulkan-x64.zip", "03eadf1a6bc1f74342bed0d1d02b91332917dd6b9ce863d899d167d8ce8aa264"),
@@ -52,7 +52,7 @@ E = J(R, "studio", "engine"); os.makedirs(E)
 for f in glob.glob(J(STUDIO, "engine", "*.py")):
     if not re.match(r"fake|build_icons|speech_", os.path.basename(f)): shutil.copy2(f, E)
 for n in ("refs.json", "refs-LICENSE.txt"): shutil.copy2(J(STUDIO, "engine", n), E)
-for a, b in ((J(STUDIO, "engine", "js"), J(E, "js")), (J(STUDIO, "engine", "vendor"), J(E, "vendor")), (J(STUDIO, "prototype"), J(R, "studio", "prototype")), (J(STUDIO, "examples", "projects"), J(R, "studio", "examples", "projects")), (J(MAC, "setup"), J(R, "setup"))):
+for a, b in ((J(STUDIO, "engine", "js"), J(E, "js")), (J(STUDIO, "engine", "vendor"), J(E, "vendor")), (J(STUDIO, "engine", "skills"), J(E, "skills")), (J(STUDIO, "engine", "drawn"), J(E, "drawn")), (J(STUDIO, "prototype"), J(R, "studio", "prototype")), (J(STUDIO, "examples", "projects"), J(R, "studio", "examples", "projects")), (J(MAC, "setup"), J(R, "setup"))):
     shutil.copytree(a, b, ignore=shutil.ignore_patterns(".DS_Store", "__pycache__"))
 os.makedirs(J(R, "dataset", "eval_local")); shutil.copy2(J(ROOT, "dataset", "eval_local", "ui_audit.py"), J(R, "dataset", "eval_local")); os.makedirs(J(R, "qwen-ui-test", "bench"))
 json.dump({"system": json.load(open(J(ROOT, "qwen-ui-test", "bench", "benchmark_v1.json"), encoding="utf-8"))["system"]}, open(J(R, "qwen-ui-test", "bench", "benchmark_v1.json"), "w", encoding="utf-8"))

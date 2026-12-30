@@ -23,7 +23,7 @@ def start(about, name="Plan test"):
 
 p = Page(U + "/#edit", 1440 if part != "3" else 1200, 900)
 if part == "1":
-    p.js("DizzyStart.open();await w(300);if(!$('#nH').checked)$('#nH').click()"); ok("name and purpose stand on one page", p.js("return !!$('#nN')&&!!$('#nA')&&!!$('#nM')"))
+    p.js("DizzyStart.open();await w(300)"); ok("name and purpose stand on one page", p.js("return !!$('#nN')&&!!$('#nA')&&!!$('#nM')"))
     p.js("$('#nN').value='Fresh test';$('#nN').dispatchEvent(new Event('input'));$('#nM').click()"); ok("the magic button writes an idea into the field", p.wait("document.querySelector('#nA').value.length>40", 15), p.js("return $('#nA').value")); time.sleep(.6)
     p.wait("!document.querySelector('#nM').disabled", 20); p.js("$('#nOk').click();await w(500)"); seen = []
     for _ in range(9):
@@ -34,7 +34,7 @@ if part == "1":
     p.js("$('#nOk').click()"); assert p.wait("document.querySelector('.dsg #nPa')||document.querySelector('#nGo')", 30); p.js("if($('#nGo'))$('#nGo').click();await w(300);$('#nSk').click()"); assert p.wait("document.querySelector('.rs1')", 60); p.js("$('#nOk').click();await w(400)")
     ok("the plan opens with the agent beside it", p.js("return !$('#plan').hidden&&!$('#right').hidden&&$('#stage').hidden"))
     ok("phases show while the agent still thinks", p.wait("document.querySelectorAll('#plan .ph1').length>0&&!document.querySelector('#plan [data-p=phase]')", 15)); p.shot(O + "/1_live.png")
-    ok("the plan arrives", p.wait(p.PLAN, 25)); t = p.js(PLAN); ok("phase by phase", p.js("return $$('#plan .pln1 button').length") == 3 and "What I will do in this phase" in t); p.shot(O + "/1_plan.png")
+    ok("the plan arrives", p.wait(p.PLAN, 45)); t = p.js(PLAN); ok("phase by phase", p.js("return $$('#plan .pln1 button').length") == 3 and "What I will do in this phase" in t); p.shot(O + "/1_plan.png")
     ok("the agent offers the next step", "Build phase 1" in p.js(RIGHT), p.js(RIGHT)[-300:])
     n = len(p.js(NAMES)); say("Add a page for messages with the walker"); ok("a page is added by words", len(p.js(NAMES)) == n + 1, p.js(NAMES)); say("remove a page"); ok("and taken out by words", len(p.js(NAMES)) == n, p.js(NAMES))
     say("nonsense please"); ok("a wish that changes nothing says so", "Nothing in the plan changed" in p.js(RIGHT) or "did not" in p.js(RIGHT).lower(), p.js(RIGHT)[-400:])

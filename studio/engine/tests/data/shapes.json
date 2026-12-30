@@ -1,0 +1,645 @@
+{
+"vessel": {
+"title": "Starter jar",
+"text": "Fed 5 hours ago",
+"value": "70%",
+"level": 70,
+"badge": "Rising",
+"items": [
+{
+"title": "Doubled",
+"level": 100,
+"on": false
+},
+{
+"title": "Fed here",
+"level": 35,
+"on": false
+}
+]
+},
+"ring": {
+"title": "Your day",
+"text": "until sunset",
+"value": "4 h 10",
+"level": 64,
+"items": [
+{
+"title": "Sleep",
+"value": "7 h",
+"level": 70,
+"icon": "moon",
+"on": false
+},
+{
+"title": "Work",
+"value": "6 h",
+"level": 60,
+"icon": "briefcase",
+"on": true
+},
+{
+"title": "Walk",
+"value": "2 h",
+"level": 25,
+"icon": "tree",
+"on": false
+},
+{
+"title": "Music",
+"value": "1 h",
+"level": 20,
+"icon": "music",
+"on": false
+},
+{
+"title": "Family",
+"value": "3 h",
+"level": 45,
+"icon": "heart",
+"on": false
+}
+]
+},
+"path": {
+"title": "Temple walk",
+"text": "Third stop of five",
+"value": "1.2 km left",
+"items": [
+{
+"title": "East gate",
+"value": "9:00",
+"level": 20,
+"on": false
+},
+{
+"title": "Flower market",
+"value": "9:25",
+"level": 45,
+"on": false
+},
+{
+"title": "River steps",
+"value": "Now",
+"level": 70,
+"on": true
+},
+{
+"title": "Old hall",
+"value": "10:10",
+"level": 60,
+"on": false
+},
+{
+"title": "Tower",
+"value": "10:40",
+"level": 100,
+"on": false
+}
+]
+},
+"layers": {
+"title": "Soil under bed 3",
+"value": "42 cm",
+"text": "deep enough for carrots",
+"items": [
+{
+"title": "Mulch",
+"value": "4 cm",
+"level": 20,
+"on": false
+},
+{
+"title": "Compost",
+"value": "12 cm",
+"level": 50,
+"on": true,
+"text": "Add more in May"
+},
+{
+"title": "Loam",
+"value": "18 cm",
+"level": 80,
+"on": false
+},
+{
+"title": "Clay",
+"value": "8 cm",
+"level": 40,
+"on": false
+}
+]
+},
+"arc": {
+"title": "Today's light",
+"value": "5:42",
+"text": "until sunset",
+"level": 38,
+"items": [
+{
+"title": "6:12",
+"value": "Sunrise",
+"on": false
+},
+{
+"title": "18:40",
+"value": "Sunset",
+"on": false
+}
+]
+},
+"plots": {
+"title": "Row D is quiet",
+"value": "12 free",
+"level": 55,
+"items": [
+{
+"title": "Yours",
+"value": "D4",
+"on": true
+},
+{
+"title": "Taken",
+"value": "28",
+"on": false
+},
+{
+"title": "Free",
+"value": "12",
+"on": false
+}
+]
+},
+"pattern": {
+"title": "Tuesday groove",
+"value": "96 bpm",
+"text": "Two bars",
+"items": [
+{
+"title": "Hat",
+"text": "x-x-x-x-x-x-",
+"on": false
+},
+{
+"title": "Snare",
+"text": "---x-----x--",
+"on": false
+},
+{
+"title": "Kick",
+"text": "x-----x-x---",
+"on": false
+}
+]
+},
+"plant": {
+"title": "Basil, week 5",
+"value": "22 cm",
+"level": 70,
+"items": [
+{
+"title": "Sprouted",
+"value": "2 May",
+"on": true
+},
+{
+"title": "First leaves",
+"value": "11 May",
+"on": true
+},
+{
+"title": "Harvest",
+"text": "In about 9 days",
+"on": false
+}
+]
+},
+"orbit": {
+"title": "Who is close",
+"value": "You",
+"text": "Within 2 km",
+"items": [
+{
+"title": "Mia",
+"value": "300 m",
+"level": 20,
+"on": true
+},
+{
+"title": "Omar",
+"value": "900 m",
+"level": 60,
+"on": false
+},
+{
+"title": "Lena",
+"value": "1.4 km",
+"level": 80,
+"on": false
+},
+{
+"title": "Jo",
+"value": "1.9 km",
+"level": 100,
+"on": false
+},
+{
+"title": "Sam",
+"value": "600 m",
+"level": 40,
+"on": false
+}
+]
+},
+"scales": {
+"title": "Who paid more",
+"value": "$24",
+"text": "Nora owes Ben",
+"items": [
+{
+"title": "Nora",
+"value": "$96",
+"level": 96,
+"icon": "user",
+"on": false
+},
+{
+"title": "Ben",
+"value": "$144",
+"level": 144,
+"icon": "user",
+"on": false
+}
+]
+},
+"gauge": {
+"title": "Pool today",
+"value": "17°",
+"text": "Fine with a wetsuit",
+"level": 58,
+"items": [
+{
+"title": "Warm",
+"value": "from 20°",
+"level": 88,
+"on": false
+},
+{
+"title": "Fresh",
+"value": "15 to 19°",
+"level": 58,
+"on": true,
+"text": "20 minutes"
+},
+{
+"title": "Cold",
+"value": "under 12°",
+"level": 20,
+"on": false
+}
+]
+},
+"pile": {
+"title": "To read next",
+"value": "4 books",
+"items": [
+{
+"title": "The Waves",
+"value": "228 p",
+"level": 60,
+"on": true
+},
+{
+"title": "Stoner",
+"value": "288 p",
+"level": 75,
+"on": false
+},
+{
+"title": "Middlemarch",
+"value": "880 p",
+"level": 100,
+"on": false
+},
+{
+"title": "Piranesi",
+"value": "245 p",
+"level": 65,
+"on": false
+}
+]
+},
+"stamps": {
+"title": "Market passport",
+"value": "4 of 6",
+"items": [
+{
+"title": "Cheese",
+"icon": "cheese",
+"on": true
+},
+{
+"title": "Bread",
+"icon": "bread",
+"on": true
+},
+{
+"title": "Fish",
+"icon": "fish",
+"on": true
+},
+{
+"title": "Honey",
+"icon": "flower",
+"on": true
+},
+{
+"title": "Wine",
+"icon": "wine",
+"on": false
+},
+{
+"title": "Spices",
+"icon": "leaf",
+"on": false
+}
+]
+},
+"hang": {
+"title": "This week's wash",
+"items": [
+{
+"title": "Mon",
+"value": "2",
+"icon": "shirt",
+"on": false
+},
+{
+"title": "Wed",
+"value": "5",
+"icon": "bed",
+"on": true
+},
+{
+"title": "Fri",
+"value": "1",
+"icon": "shirt",
+"on": false
+},
+{
+"title": "Sun",
+"value": "3",
+"icon": "baby",
+"on": false
+}
+]
+},
+"slices": {
+"title": "Pizza for four",
+"value": "8 slices",
+"items": [
+{
+"title": "Ada",
+"value": "2",
+"level": 2,
+"on": false
+},
+{
+"title": "Ben",
+"value": "3",
+"level": 3,
+"on": false
+},
+{
+"title": "You",
+"value": "1",
+"level": 1,
+"on": true
+},
+{
+"title": "Left",
+"value": "2",
+"level": 2,
+"on": false
+}
+]
+},
+"bubbles": {
+"title": "What you felt",
+"value": "32 notes",
+"items": [
+{
+"title": "Calm",
+"value": "12",
+"level": 100,
+"on": false
+},
+{
+"title": "Tired",
+"value": "7",
+"level": 60,
+"on": false
+},
+{
+"title": "Proud",
+"value": "6",
+"level": 52,
+"on": true
+},
+{
+"title": "Tense",
+"value": "4",
+"level": 34,
+"on": false
+},
+{
+"title": "Glad",
+"value": "3",
+"level": 26,
+"on": false
+}
+]
+},
+"stars": {
+"title": "Your seven nights",
+"value": "4 lit",
+"items": [
+{
+"title": "Mon",
+"value": "7 h",
+"on": true
+},
+{
+"title": "Tue",
+"value": "8 h",
+"on": true
+},
+{
+"title": "Wed",
+"value": "7 h",
+"on": true
+},
+{
+"title": "Thu",
+"on": false
+},
+{
+"title": "Fri",
+"on": false
+}
+]
+},
+"wave": {
+"title": "Breathe with it",
+"value": "2:40",
+"level": 45,
+"text": "left",
+"items": [
+{
+"title": "In",
+"value": "4 s",
+"on": false
+},
+{
+"title": "Hold",
+"value": "4 s",
+"on": false
+},
+{
+"title": "Out",
+"value": "6 s",
+"on": false
+}
+]
+},
+"fan": {
+"title": "Tonight's hand",
+"items": [
+{
+"title": "Dinner",
+"value": "7 PM",
+"icon": "utensils",
+"on": false
+},
+{
+"title": "Film",
+"value": "9 PM",
+"icon": "film",
+"on": true
+},
+{
+"title": "Walk",
+"value": "6 PM",
+"icon": "tree",
+"on": false
+},
+{
+"title": "Games",
+"value": "8 PM",
+"icon": "dice",
+"on": false
+}
+]
+},
+"rooms": {
+"title": "At home now",
+"value": "21°",
+"items": [
+{
+"title": "Kitchen",
+"value": "22°",
+"icon": "utensils",
+"on": true
+},
+{
+"title": "Bedroom",
+"value": "18°",
+"icon": "bed",
+"on": false
+},
+{
+"title": "Bath",
+"value": "24°",
+"icon": "bath",
+"on": true
+},
+{
+"title": "Study",
+"value": "19°",
+"icon": "book",
+"on": false
+}
+]
+},
+"shelf": {
+"title": "Spice shelf",
+"value": "2 low",
+"items": [
+{
+"title": "Cumin",
+"value": "80%",
+"level": 80,
+"on": false
+},
+{
+"title": "Paprika",
+"value": "20%",
+"level": 20,
+"on": true
+},
+{
+"title": "Salt",
+"value": "60%",
+"level": 60,
+"on": false
+},
+{
+"title": "Sumac",
+"value": "15%",
+"level": 15,
+"on": true
+},
+{
+"title": "Pepper",
+"value": "90%",
+"level": 90,
+"on": false
+},
+{
+"title": "Thyme",
+"value": "50%",
+"level": 50,
+"on": false
+}
+]
+},
+"lanes": {
+"title": "Relay, leg 3",
+"items": [
+{
+"title": "Mia",
+"value": "1:42",
+"level": 82,
+"on": true
+},
+{
+"title": "Omar",
+"value": "1:49",
+"level": 64,
+"on": false
+},
+{
+"title": "Lena",
+"value": "2:03",
+"level": 38,
+"on": false
+}
+]
+},
+"beads": {
+"title": "Days without sugar",
+"value": "14 of 21",
+"count": 21,
+"items": []
+}
+}

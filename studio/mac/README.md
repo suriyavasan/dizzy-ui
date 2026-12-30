@@ -1,6 +1,6 @@
 # Dizzy Studio for Mac
 
-`./build.sh` makes `build/Dizzy Studio.app` and `build/Dizzy-Studio-1.0.0-alpha-mac.dmg`. `./build.sh app` makes only the app. Nothing is uploaded.
+`./build.sh` makes `build/Dizzy Studio.app` and `build/Dizzy-Studio-1.1.0-alpha-mac.dmg`. `./build.sh app` makes only the app. Nothing is uploaded.
 
 - `shell/`: the window (Electron, so the studio runs in the same engine it is tested in. Safari's engine puts pinned bars in the wrong place inside scaled phones).
 - `setup/`: the page of the first start. `../engine/fetch.py` does the work behind it.

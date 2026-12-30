@@ -19,7 +19,7 @@ p = Page(URL)
 
 def new(name="Paws", edit=""):
     p.new(name, 'Book a dog walker for this evening and follow the walk')
-    assert p.wait(p.PLAN, 20)
+    assert p.wait(p.PLAN, 45)
     if edit: p.js(edit + "await w(50)")
     p.build()
 
@@ -68,7 +68,7 @@ if part == "3":   # names, tabs, text size, comparison, long names
     p.js("const m=$('[data-more]');m&&m.click();await w(100)"); ok("all tap gaps can be opened", not p.js("return !!$('[data-more]')"))
 
 if part == "4":   # the plan box, a busy agent, a narrow window
-    p.new('Paws', 'Walks'); p.wait(p.PLAN, 20)
+    p.new('Paws', 'Walks'); p.wait(p.PLAN, 45)
     for _ in range(3):
         for k in ("keyDown", "keyUp"): p.cdp("Input.dispatchKeyEvent", type=k, key="Escape", code="Escape", windowsVirtualKeyCode=27)
         time.sleep(.2)

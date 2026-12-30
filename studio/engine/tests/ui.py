@@ -30,6 +30,7 @@ class Page:
         self.cdp("Emulation.setFocusEmulationEnabled", enabled=True)
         self.cdp("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=False)
         self.cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"}])
+        self.cdp("Page.addScriptToEvaluateOnNewDocument", source="try{localStorage.getItem('dizzy-draw')??localStorage.setItem('dizzy-draw','')}catch{}")   # most checks are about pages made of components; t_free.py is about the others
         self.go(url)
 
     def cdp(self, method, limit=40, **params):
@@ -88,7 +89,7 @@ class Page:
         """A new app. kit = through the onboarding, as a person does it. free = the trained designer writes HTML; that is a setting of older files now."""
         if how == "free": return self.js(f"await DizzyAgent.start({{name:{json.dumps(name)},about:{json.dumps(about)},brand:{{...lookBrand({json.dumps(look or 'calm')})||{{}},kit:false}}}});await w(200)")
         self.js(f"DizzyStart.open();await w(300);const T=(q,v)=>{{const e=$(q);e.value=v;e.dispatchEvent(new Event('input',{{bubbles:true}}))}};T('#nN',{json.dumps(name)});T('#nA',{json.dumps(about)});$('#nLk').click();await w(700);"
-                + (f"$('[data-l={look}]').click();await w(200);" if look else "") + "$('#nOk').click();await w(500);if($('#neu').open)$('#nSk').click();await w(300)")
+                + (f"$('[data-l={look}]').click();await w(200);" if look else "") + "$('#nOk').click();await w(500);if($('#neu').open)$('#nSk').click();await w(500)")
 
     def build(self): self.js("[...$$('#right [data-se=nx]')].pop().click();await w(200)")   # everything that is planned
 

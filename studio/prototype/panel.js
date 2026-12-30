@@ -173,7 +173,7 @@ function float(anchor,html,cls=''){close();const d=document.createElement('div')
   setTimeout(()=>{if(pop===d)addEventListener('pointerdown',away,true)});d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});return d}
 const away=e=>{if(pop&&!pop.contains(e.target)&&!e.target.closest?.('dialog'))close()};
 function close(){removeEventListener('pointerdown',away,true);pop?.remove();pop=null}
-function menu(anchor,L){const d=float(anchor,L.map((x,i)=>x?`<button type="button" data-m="${i}"${x[2]?' class="on"':''}>${esc(x[0])}</button>`:'<hr>').join(''),'mnu');d.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;close();L[b.dataset.m][1]()};d.querySelector('button')?.focus({preventScroll:true})}
+function menu(anchor,L){L=L.filter((x,i)=>x||L.slice(0,i).some(Boolean)&&L.slice(i+1).some(Boolean)&&L[i-1]);const d=float(anchor,L.map((x,i)=>x?`<button type="button" data-m="${i}"${x[2]?' class="on"':''}>${esc(x[0])}</button>`:'<hr>').join(''),'mnu');d.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;close();L[b.dataset.m][1]()};d.querySelector('button')?.focus({preventScroll:true})}
 const hsv=(h,s,v)=>{const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return '#'+[5,3,1].map(n=>R(f(n)*255).toString(16).padStart(2,'0')).join('')},toHsv=x=>{const [r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255),M=Math.max(r,g,b),d=M-Math.min(r,g,b);return [d?60*(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4):0,M?d/M:0,M]};
 const used=()=>{const c={};(A.cur().html.match(/#[0-9a-f]{6}\b/gi)||[]).forEach(x=>c[x.toLowerCase()]=(c[x.toLowerCase()]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0])};
 // the colour part, also used inside the fill pop-over

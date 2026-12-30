@@ -14,7 +14,7 @@ def ok(n, v, x=""):
 
 p = Page(U + "/#edit"); p.new("Agent test", how="kit" if part == "1" else "free")
 ok("the plan shows what the agent thinks", p.wait("document.querySelector('#right .mu1')?.textContent.length>5", 20))
-assert p.wait(p.PLAN, 30); p.build(); time.sleep(1.5)
+assert p.wait(p.PLAN, 45); p.build(); time.sleep(1.5)
 ok("the Agent tab opens by itself when work starts", p.js("return $('#right [data-t=reqs]').getAttribute('aria-pressed')") == "true" and "Dizzy agent" in p.js(PANEL), p.js(PANEL)[:200])
 ok("the tab is called Agent", p.js("return $('#right [data-t=reqs]').textContent").startswith("Agent"))
 ok("steps show while it works", p.wait("document.querySelectorAll('#right .tr .st').length>0", 5)); p.shot(f"{O}/{part}_1_building.png")

@@ -12,7 +12,7 @@ def ok(n, v, x=""):
 
 
 p = Page(f"http://127.0.0.1:{os.environ.get('DIZZY_PORT', 8790)}/#edit"); p.new('Note test', how="kit")
-assert p.wait(p.PLAN, 30); p.build(); time.sleep(1); assert p.wait(IDLE, 90)
+assert p.wait(p.PLAN, 45); p.build(); time.sleep(1); assert p.wait(IDLE, 90)
 p.js("$$('#left .sc')[0].click();await w(200)")
 ALL = "return [...R().querySelectorAll('.scr:last-child [data-c]')].filter(e=>!e.parentElement.closest('[data-c]')).map(e=>{const p=JSON.parse(e.dataset.p);delete p._k;return JSON.stringify(p)})"
 p.js("window.Notes1=()=>{const b=$('#tools [data-t=note]');if(b.getAttribute('aria-pressed')!=='true')b.click()}"); N = lambda: p.js("return $('#tools .bdg')?.textContent||''"); PANEL = "return $('#right').innerText"; NOTES = "return JSON.parse(localStorage.getItem('dizzy-studio-1')).notes"

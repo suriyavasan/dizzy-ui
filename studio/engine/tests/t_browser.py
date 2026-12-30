@@ -13,7 +13,7 @@ b.proc.kill(); time.sleep(.3); ok("after a kill between two jobs", b.eval("1+2",
 mine = b.proc; threading.Timer(1, mine.kill).start(); ok("after a kill during a job", b.eval("new Promise(ok=>setTimeout(()=>ok(7),1800))", "<p>x</p>") == 7 and b.proc is not mine)
 b.close()
 for n, v in (("SingletonLock", f"x-{os.getppid()}"), ("SingletonCookie", "1"), ("SingletonSocket", "/nowhere")):
-    q = os.path.join(b.dir, n); os.path.islink(q) and os.unlink(q); os.symlink(v, q)
+    os.makedirs(b.dir, exist_ok=True); q = os.path.join(b.dir, n); os.path.islink(q) and os.unlink(q); os.symlink(v, q)
 z = time.time(); ok("with a lock that was copied along", b.eval("1+3", "<p>x</p>") == 4 and time.time() - z < 15, round(time.time() - z, 1))
 b.close(); real, n = b._open, []
 

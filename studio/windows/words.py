@@ -6,7 +6,7 @@ def keys(m):
     n = sorted({NAME[c] for c in m[1]}, key=ORDER.index); rest = m[2]
     return "+".join(n) + ("+" if rest.strip() and rest not in "'\"" else "") + rest
 def say(t):
-    for a, b in (("your Mac’s Keychain", "the Windows Credential Manager"), ("this Mac", "this PC"), ("This Mac", "This PC"), ("your Mac", "your PC"), ("Your Mac", "Your PC")): t = t.replace(a, b)
+    for a, b in (("your Mac’s Keychain", "the Windows Credential Manager"), ("this Mac", "this PC"), ("This Mac", "This PC"), ("your Mac", "your PC"), ("Your Mac", "Your PC"), ("Hold Option", "Hold Alt")): t = t.replace(a, b)
     return t
 def page(t):
     t = say(t)

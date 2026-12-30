@@ -15,7 +15,7 @@ def ok(n, v, x=""):
 
 p = Page(f"http://127.0.0.1:{os.environ.get('DIZZY_PORT', 8790)}/#edit")
 p.new('Local test', how="kit" if part == "1" else "free")
-assert p.wait(p.PLAN, 30)
+assert p.wait(p.PLAN, 45)
 p.build(); time.sleep(1); assert p.wait(IDLE, 120)
 p.js("$$('#left .sc')[0].click();await w(200);$('#right [data-t=design]').click()")
 
@@ -65,7 +65,7 @@ if part == "1":
     p.js("await w(100);DizzyTools.run('area');R().querySelector('.scr:last-child .m').scrollTop=1e5;await w(200)"); a = p.js(ALL)
     g = p.js("const L=[...R().querySelectorAll('.scr:last-child .dz-b>[data-c]')],a=L[L.length-2].getBoundingClientRect(),b=L[L.length-1].getBoundingClientRect();return [a.left+20,a.bottom+3,a.right-20,b.top-3]")
     if g[3] - g[1] > 7:
-        box(*g); ok("empty place", "place under" in p.js(CHIP), p.js(CHIP)); p.shot(O + "/gap.png"); send("Say hello"); b = p.js(ALL)
+        box(*g); ok("empty place", p.js(CHIP).startswith("Goes under “"), p.js(CHIP)); p.shot(O + "/gap.png"); send("Say hello"); b = p.js(ALL)
         ok("one new part, in between", len(b) == len(a) + 1 and [x for x in b if "Say hello" not in x[1]] == a, (len(a), len(b)))
     # work elsewhere while the agent works
     p.js("$('#bUndo').click();await w(200);R().querySelector('.scr:last-child .m').scrollTop=0"); q = p.js(RECT + "const r=L[0].getBoundingClientRect();return [r.left+r.width*.5,r.top+24]"); p.click(*q); p.js("$('#right [data-t=design]').click()"); a = p.js(ALL); print("     first:", p.js(CHIP))

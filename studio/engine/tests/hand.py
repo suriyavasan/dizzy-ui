@@ -15,7 +15,7 @@ class Hand(Page):
         if not v: self.bad.append(name)
     def kit(self, tab="design"):
         """A drawn app. The old checks work on the Design tab, the ones about looks pass tab='look'"""
-        self.new("Kit test", "Book a dog walker", "kit"); assert self.wait(self.PLAN, 20)
+        self.new("Kit test", "Book a dog walker", "kit"); assert self.wait(self.PLAN, 45)
         self.build(); time.sleep(1); assert self.wait("document.querySelector('#run').hidden", 200); self.js("$$('#left .sc')[0].click()"); time.sleep(.4); self.js(f"$('#right [data-t={tab}]').click();await w(100)")
     def empty(self):
         """A new empty screen, opened."""

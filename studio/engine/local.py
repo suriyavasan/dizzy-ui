@@ -202,12 +202,16 @@ def kids(part):
         m = re.compile(r"<[a-zA-Z]").search(part, p, end)
         if not m: return out
         a, e = H.element_at(part, m.start()); out.append(part[a:e]); p = max(e, m.end())
+def home_of(html): m = re.search(r'<div class="m[^>]*\bdata-m="([^"]*)"', html); return m.group(1) if m else ""
+def at_home(css, new, old):
+    """Rules are tied to the number of a page. A page that was copied keeps the number of the first one, so rules from elsewhere take over the number of the page they go to."""
+    a, b = home_of(new), home_of(old); return css.replace(f'[data-m="{a}"]', f'[data-m="{b}"]') if a and b and a != b else css
 def tied(part, pid): return re.sub(r"^\s*<([\w-]+)", rf'<\1 data-cz="{pid}"', re.sub(r'\sdata-cz="[^"]*"', "", part), count=1)
 def graft(old, new, pid, how=None):
     """`old` with element `pid` as it is in `new`. how "after"/"before": `new` wraps the old element together with something added; only the added part is taken."""
     a, b = H.find_part(old, pid), H.find_part(new, pid)
     if not a or not b: return None
-    css = re.search(r"<style[^>]*>(.*?)</style>", new, re.S); css = css.group(1) if css else ""; part = new[b[0]:b[1]]
+    css = re.search(r"<style[^>]*>(.*?)</style>", new, re.S); css = at_home(css.group(1) if css else "", new, old); part = new[b[0]:b[1]]
     if how:
         K = kids(part)
         if len(K) < 2: return None
